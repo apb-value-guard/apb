@@ -289,6 +289,7 @@ abbr[title]{text-decoration:underline dotted;text-decoration-color:color-mix(in 
 .rr-t{font-family:var(--mono);font-size:.68rem;color:var(--muted-fg)}
 code.rc,.rc{color:var(--warning)}
 code{font-size:.85em}
+.prose code,.note code,.checks code,.kpi-line code,.changelog code{overflow-wrap:anywhere}
 
 /* flow (routing) */
 .flow{display:block;width:100%;height:auto;min-width:520px}
@@ -544,6 +545,7 @@ a.ref:hover{border-color:var(--primary)}
 .gseq,.path{list-style:none;display:grid;gap:.4rem;margin:0;padding:0}
 .gseq li,.path li{display:grid;grid-template-columns:minmax(12rem,auto) 1fr;gap:.75rem;padding:.6rem .8rem;border-radius:.6rem;border:1px solid var(--border);background:#05130f}
 .gseq li span,.path li span{color:var(--apb-muted)}
+.changelog li{grid-template-columns:7.5rem minmax(0,1fr)}.changelog time{font-family:var(--mono,monospace);color:var(--apb-muted)}
 .episode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .episode h3{margin:.6rem 0 .2rem;font-size:.8rem;color:var(--apb-gold);letter-spacing:.08em;text-transform:uppercase}
 .episode p,.episode ul{margin:0;color:var(--apb-muted)}

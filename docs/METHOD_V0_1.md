@@ -1,3 +1,5 @@
+> Historical method (apb-0.1). APB Value Guard is now APB Guard.
+
 # APB v0.1 route-quality method (apb-0.1): the economic-quality stage
 
 APB measures whether a payment agent picks the route that delivers the most

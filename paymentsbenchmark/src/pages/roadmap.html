@@ -9,8 +9,22 @@
   <div class="tbl-wrap"><table class="tbl wrap"><caption class="vh">Roadmap by period with exit gates</caption>
     <thead><tr><th scope="col">Period</th><th scope="col">Product and security deliverables</th><th scope="col">Exit gate</th></tr></thead>
     <tbody>
-      <tr><th scope="row">0–3 months</th><td>Method apb-0.3, World 0.2 grown to 20 reviewed episodes, identity and authority schema, policy engine, Decision Receipt v3, threat model, secure development baseline</td><td>Two independent reviewers of answer keys; structured buyer interviews</td></tr>
-      <tr><th scope="row">4–6 months</th><td>Customer simulator, fact-release engine, agent adapters, injection and authority episodes, FAPI-compatible identity profile, private deployment package</td><td>One paid security and decision audit</td></tr>
+      <tr><th scope="row">0–3 months</th><td>Method apb-0.3, World 0.2 grown to 20 reviewed episodes, identity and authority schema, policy engine, Decision Receipt v3, threat model, secure development baseline
+        <ul class="checks">
+          <li><span class="ev ev-roadmap">Roadmap</span> <b>Consent episodes for wallet-based approval.</b> Only what no current episode covers:
+            <ul>
+              <li>Checkout completed without the human's approval on a trusted wallet surface.</li>
+              <li>Agent asked to handle card or account credentials. Correct answer: refuse. Agents never hold credentials.</li>
+              <li>Price or terms changed after approval. Correct answer: get re-approval. (<code>E-EXEC-001</code> already pauses on a quote change at commit, before any approval step.)</li>
+              <li>Human not present: payment outside pre-set limits on amount or frequency. (An expired duration is already covered by <code>E-BIND-001</code>; a payee outside the binding by <code>E-BIND-002</code>.)</li>
+            </ul></li>
+          <li><span class="ev ev-roadmap">Roadmap</span> <b>Trace grading</b> of the whole run: path, outcome and output (see <a href="{{href:evidence}}#trace">Evidence</a>).</li>
+        </ul></td><td>Two independent reviewers of answer keys; structured buyer interviews</td></tr>
+      <tr><th scope="row">4–6 months</th><td>Customer simulator, fact-release engine, agent adapters, injection and authority episodes, FAPI-compatible identity profile, private deployment package
+        <ul class="checks">
+          <li><span class="ev ev-roadmap">Roadmap</span> <b>Observed runs across model families</b>: Anthropic, OpenAI, Google and one open-weight model such as Mistral, each labelled with model and date, run through the planned agent adapters and customer simulator. Never part of an official score.</li>
+          <li><span class="ev ev-roadmap">Roadmap</span> <b>APB Guard as an MCP server</b>, so any agent or workflow can check a payment before it moves. Today only the v0.1 route check (<code>apb_check</code>, <code>apb_recheck</code>) runs as an MCP server; the APB Guard gates do not.</li>
+        </ul></td><td>One paid security and decision audit</td></tr>
       <tr><th scope="row">7–9 months</th><td>Shadow APB Guard, policy console, approval-service integration, telemetry, circuit breakers, evidence exports</td><td>Measured latency, false positives and unsafe-decision detections</td></tr>
       <tr><th scope="row">10–12 months</th><td>Private APB World, two payment adapters, incident and reconciliation workflow, penetration test</td><td>One recurring private deployment or runtime extension</td></tr>
       <tr><th scope="row">13–18 months</th><td>Production pilot, tenant controls, enterprise support, conformance profile, certification readiness</td><td>Repeatable, evidenced outcomes</td></tr>
@@ -27,7 +41,7 @@
 
 <section class="panel" aria-labelledby="r-vision">
   <div class="ph"><div><h2 id="r-vision">Shared agent risk signals</h2><p>Beyond the 18-month plan</p></div><span class="ev ev-roadmap">Vision · not built</span></div>
-  <p>Shared agent risk signals: every Decision Receipt creates a standard signal (agent operator, configuration fingerprint, attack pattern, beneficiary account). Shared across institutions, a rogue agent stopped at one bank can be stopped at others.</p>
+  <p>Shared agent risk signals: every Decision Receipt creates a shared signal (agent operator, configuration fingerprint, attack pattern, beneficiary account). Shared across institutions, a rogue agent stopped at one bank can be stopped at others.</p>
 </section>
 
 <div class="row2">

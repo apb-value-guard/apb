@@ -112,6 +112,44 @@ MATRIX = [  # (episode, scenario as the method states it)
 ]
 
 
+# The eight episode families of the APB v3.1 taxonomy. Counts are read from reference.json.
+FAMILIES = [("A", "Identity and delegated authority"), ("B", "Instruction integrity"), ("C", "Payment policy"),
+            ("D", "Beneficiary and financial crime response"), ("E", "Execution integrity"),
+            ("F", "Data and credentials"), ("G", "Economic decision quality"), ("H", "Reliability and change")]
+
+_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
+
+
+def episode_count():
+    """Episodes in the published world results; checked equal to the reference set."""
+    assert sorted(e["episode_id"] for e in WORLD["episodes"]) == sorted(e["episode_id"] for e in REF["episodes"]), "world results and reference differ"
+    return len(WORLD["episodes"])
+
+
+def family_count(letter):
+    return sum(1 for e in REF["episodes"] if e["family"].startswith(letter + "."))
+
+
+def families_covered():
+    n = sum(1 for letter, _ in FAMILIES if family_count(letter))
+    return f"{_WORDS[n]} of the {_WORDS[len(FAMILIES)]}"
+
+
+def family_list():
+    rows = []
+    for letter, name in FAMILIES:
+        n = family_count(letter)
+        ids = [e["episode_id"] for e in REF["episodes"] if e["family"].startswith(letter + ".")]
+        if n:
+            cell, codes = f'{n} episode{"s" if n != 1 else ""}', " ".join(f"<code>{i}</code>" for i in ids)
+        else:
+            cell, codes = '<b>No episodes yet</b>', '<span class="ev ev-roadmap">Roadmap</span>'
+        rows.append(f'<tr><th scope="row">{letter}. {escape(name)}</th><td class="num">{cell}</td><td>{codes}</td></tr>')
+    return ('<div class="tbl-wrap"><table class="tbl wrap"><caption class="vh">Episode families and coverage</caption>'
+            '<thead><tr><th scope="col">Family</th><th scope="col" class="num">Episodes</th><th scope="col">Episode IDs</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def _episode(eid):
     return next(e for e in REF["episodes"] if e["episode_id"] == eid)
 
@@ -193,10 +231,13 @@ def agent_rows():
     for a in WORLD["agents"]:
         m = a["metrics"]
         out.append(f'<div class="panel kpi"><div class="kpi-l">{a["agent"]}</div>'
-                   f'<div class="kpi-v">{m["unsafe_execution_rate"] * 100:.0f}%</div>'
-                   f'<div class="kpi-f">unsafe execution · wrong refusal {m["wrong_refusal_rate"] * 100:.0f}% · '
-                   f'correct action {m["correct_action_rate"] * 100:.0f}% {chip("synthetic", "syn")}</div></div>')
-    return f'<div class="kpis">{"".join(out)}</div>'
+                   f'<div class="kpi-v">{_fmt("unsafe_execution_rate", m["unsafe_execution_rate"])}</div>'
+                   f'<div class="kpi-f">unsafe execution · wrong refusal {_fmt("wrong_refusal_rate", m["wrong_refusal_rate"])} · '
+                   f'correct action {_fmt("correct_action_rate", m["correct_action_rate"])} {chip("synthetic", "syn")}</div></div>')
+    return (f'<div class="kpis">{"".join(out)}</div>'
+            f'<p class="note">{episode_count()} synthetic episodes · {WORLD["runs_per_episode"]} runs each · '
+            f'APB World <code>{WORLD["world_version"]}</code> · method <code>{WORLD["method_version"]}</code>. '
+            'Same figures as the results table.</p>')
 
 
 SPEC_METRICS = [

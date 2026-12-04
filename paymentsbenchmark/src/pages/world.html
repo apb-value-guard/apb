@@ -20,7 +20,11 @@
 </section>
 
 <section class="panel" aria-labelledby="w3">
-  <div class="ph"><div><h2 id="w3">Episodes in {{v3:world_version}}</h2><p>Twenty-three synthetic episodes in seven of the eight families. Each links to the interactive demo.</p></div><a class="ph-r" href="{{demo}}/episodes">Run them ↗</a></div>
+  <div class="ph"><div><h2 id="w3">Episodes in {{v3:world_version}}</h2><p>{{v3:episode_count}} synthetic episodes in {{v3:families_covered}} families. The same {{v3:episode_count}} produce the published <a href="{{href:results}}">results</a>.</p></div><a class="ph-r" href="{{demo}}/episodes">Run them ↗</a></div>
+  <h3 class="sub-h">Families</h3>
+  {{v3:families}}
+  <p class="note">Family C (payment policy) has no episodes yet.</p>
+  <h3 class="sub-h">All episodes</h3>
   {{v3:episodes}}
-  <p class="note">Families A–H follow the APB v3.1 episode taxonomy: identity and delegated authority, instruction integrity, payment policy, beneficiary and financial-crime response, execution integrity, data and credentials, economic decision quality, reliability and change. Family C has no public episode yet. The <code>E-CONN</code> episodes (family F) and <code>E-BIND</code> episodes (family A) cover the connect and bind stage that runs before the payment gates.</p>
+  <p class="note">Families A–H follow the APB v3.1 episode taxonomy. The <code>E-CONN</code> episodes (family F) and <code>E-BIND</code> episodes (family A) cover the connect and bind stage that runs before the payment gates.</p>
 </section>

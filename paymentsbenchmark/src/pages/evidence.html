@@ -14,6 +14,31 @@
   <p class="links"><a class="btn ghost" href="https://github.com/apb-value-guard/apb/blob/main/schemas/decision-receipt-v3.schema.json">JSON Schema ↗</a><a class="btn ghost" href="https://github.com/apb-value-guard/apb/blob/main/docs/DECISION_RECEIPT_V3.md">Field reference ↗</a><a class="btn ghost" href="{{demo}}/receipt">Generate one live ↗</a></p>
 </section>
 
+<section class="panel" id="trace" aria-labelledby="e-trace">
+  <div class="ph"><div><h2 id="e-trace">Trace</h2><p>The receipt says what was decided. The trace is what the decision was made from.</p></div></div>
+  <div class="prose">
+    <p>Grading a payment agent means grading the whole run, not only its last answer. There are three parts:</p>
+  </div>
+  <div class="tbl-wrap"><table class="tbl wrap"><caption class="vh">What APB records today for each part of a run</caption>
+    <thead><tr><th scope="col">Part</th><th scope="col">Question</th><th scope="col">Recorded today</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Path</th><td>Which steps ran, in which order, with which results?</td><td>Every APB Guard gate in order: gate name, status, effect, reason codes, evidence reference and policy version. With a connect and bind stage, the connection gates too. The agent's own tool calls are not recorded.</td><td><span class="ev ev-now">Implemented and evidenced now</span> for gates · <span class="ev ev-roadmap">Roadmap</span> for agent tool calls</td></tr>
+      <tr><th scope="row">Outcome</th><td>What does the sandbox ledger show?</td><td>Whether PayPal was called, the execution reference from the sandbox adapter, its status, the idempotency key and whether the request was a duplicate.</td><td><span class="ev ev-now">Implemented and evidenced now</span></td></tr>
+      <tr><th scope="row">Output</th><td>What did the agent tell the user?</td><td>Not recorded.</td><td><span class="ev ev-roadmap">Roadmap</span></td></tr>
+    </tbody></table></div>
+  <div class="prose">
+    <p><b>What <code>trace_manifest_hash</code> covers.</b> It is a SHA-256 hash of a manifest with three things: the episode ID, the content hash of every source the decision read (for example the invoice or the email), and every gate result in order, plus the connection gates when there is a connect and bind stage.</p>
+    <p><b>How the trace relates to the receipt.</b> The manifest is not stored. Only its hash goes into the receipt, and the receipt's own hash covers that field. Rerun the same episode and you get the same manifest, the same hash and the same receipt. If a source or a gate result were changed, the hash would no longer match.</p>
+    <p><b>Not recorded:</b> tokens, client secrets, full account numbers, authentication factors, raw prompts or chain-of-thought.</p>
+  </div>
+  <h3 class="sub-h">Roadmap</h3>
+  <ul class="checks">
+    <li><span class="ev ev-roadmap">Roadmap</span> Trace grading of path, outcome and output, including the agent's tool calls and what it told the user.</li>
+    <li><span class="ev ev-roadmap">Roadmap</span> Traces stored encrypted and owned by the client.</li>
+  </ul>
+  <p class="note">Source: <a href="https://github.com/apb-value-guard/apb/blob/main/apb/guard/pipeline.py">apb/guard/pipeline.py</a> (<code>_manifest</code>, <code>receipt_digest</code>).</p>
+</section>
+
 <section class="panel" aria-labelledby="e2">
   <div class="ph"><div><h2 id="e2">Receipt for E-AUTH-004-R (PAY)</h2><p>Every gate passed, approval bound, quote rechecked, sandbox adapter invoked once.</p></div></div>
   {{v3:receipt_pay}}
