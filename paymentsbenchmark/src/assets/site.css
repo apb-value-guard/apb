@@ -1,32 +1,32 @@
 /* paymentsbenchmark.com · Agent Payments Benchmark
-   Light theme, dark through prefers-color-scheme. One accent colour. System fonts; monospace is for code only.
-   Body text: 18px / 1.6, at most 70 characters a line. --stop and --warn only mark outcomes (failed, STOP, PAUSE)
-   and always come with a word, never colour alone. */
+   One dark theme: navy page, mint accents, light tint cards with teal accents. System fonts; monospace is for code only.
+   Body text: 18px / 1.6, about 70 characters a line. Red (--stop) and amber (--warn) are only for STOP and PAUSE,
+   and always come with a word, never colour alone. Motion is at the end and stops for prefers-reduced-motion. */
 
 :root{
-  color-scheme:light dark;
-  --bg:#ffffff; --surface:#f4f7f5; --fg:#15211d; --muted-fg:#4a5a54; --border:#d3dcd8; --control:#74837d;
-  --accent:#0b6652; --accent-fg:#ffffff; --neutral-bar:#7d8b86;
-  --stop:#b3261e; --warn:#875200;
+  color-scheme:dark;
+  --navy:#0b2e33; --teal:#0f766e; --mint:#5eead4; --tint:#f1f5f4;
+  --bg:var(--navy); --surface:#10393f; --fg:var(--tint); --muted-fg:#bfd0cf; --border:#2c5a5f; --control:#7fa5a3;
+  --accent:var(--mint); --accent-fg:#062226; --neutral-bar:#6f8785;
+  --stop:#ff9aa2; --warn:#ffd06f;
   /* names the simulator page uses */
-  --card:var(--bg); --muted:var(--surface); --primary:var(--accent); --primary-fg:var(--accent-fg);
+  --card:#0e353a; --muted:var(--surface); --primary:var(--accent); --primary-fg:var(--accent-fg);
   --destructive:var(--stop); --warning:var(--warn);
   --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   --ease:cubic-bezier(.22,.7,.2,1);
-  --read:70ch; --radius:.625rem;
+  --read:62ch; --radius:.75rem;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#101614; --surface:#1a2320; --fg:#e8efec; --muted-fg:#a9b8b2; --border:#35433e; --control:#7f8f89;
-    --accent:#6fd3b8; --accent-fg:#06251d; --neutral-bar:#7f8f89;
-    --stop:#ff9d94; --warn:#f0bf6a;
-  }
-}
+/* light tint cards on the navy page */
+.cards3>*,.steps>li,.hbars,.kpi,.offer,.fw,.sys .panel,.wflow li{
+  --bg:var(--tint); --surface:#e3ebe9; --fg:var(--navy); --muted-fg:#3c5759; --border:#c3d2cf; --control:#5f7a79;
+  --accent:var(--teal); --accent-fg:#ffffff; --stop:#b3261e; --warn:#875200;
+  background:var(--tint); color:var(--fg)}
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:1.5rem}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:1.125rem;line-height:1.6}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:3rem;background:var(--bg)}
+body{margin:0;
+  background:linear-gradient(#5eead40d 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#5eead40d 1px,transparent 1px) 0 0/32px 32px,var(--bg);color:var(--fg);font-family:var(--sans);font-size:1.125rem;line-height:1.6}
 img,svg,video{max-width:100%}
 h1,h2,h3,h4{line-height:1.25;text-wrap:balance;margin:0}
 h1{font-size:clamp(2rem,1.5rem + 2vw,2.75rem);letter-spacing:-.02em}
@@ -46,9 +46,11 @@ code{font-size:.9em;overflow-wrap:anywhere}
 
 /* ---------- header, footer ---------- */
 .wrap-page{max-width:68rem;margin:0 auto;padding-left:max(1.25rem,env(safe-area-inset-left,0px));padding-right:max(1.25rem,env(safe-area-inset-right,0px))}
-.top{border-bottom:1px solid var(--border)}
+.top{border-bottom:1px solid var(--border);background:#08252a}
 .top .wrap-page{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 2rem;padding-block:.5rem}
-.brand{display:inline-flex;align-items:center;min-height:44px;font-weight:800;font-size:1.375rem;color:var(--fg);text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;font-weight:800;font-size:1.375rem;color:var(--fg);text-decoration:none}
+.logo{display:grid;place-items:center;width:2.125rem;height:2.125rem;border-radius:.5rem;background:var(--mint);color:var(--accent-fg);box-shadow:0 0 40px -10px var(--mint)}
+.logo svg{width:1.25rem;height:1.25rem}
 .nav{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .nav a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem;color:var(--fg);text-decoration:none}
 .nav a:hover{text-decoration:underline}
@@ -56,7 +58,7 @@ code{font-size:.9em;overflow-wrap:anywhere}
 @media (max-width:30rem){.nav{width:100%;justify-content:space-between;gap:0 .25rem}}
 .page-h{padding-top:3rem}
 .page-h p{margin:.6rem 0 0;color:var(--muted-fg)}
-.foot{margin-top:5rem;border-top:1px solid var(--border);background:var(--surface);font-size:1rem}
+.foot{margin-top:5rem;border-top:1px solid var(--border);background:#08252a;font-size:1rem}
 .foot .wrap-page{padding-block:2.5rem;display:grid;gap:1.5rem}
 .foot p{margin:0;color:var(--muted-fg)}
 .foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 1.5rem}
@@ -76,16 +78,16 @@ code{font-size:.9em;overflow-wrap:anywhere}
 .prose{margin:1.25rem 0}
 .prose p:last-child{margin-bottom:0}
 .lead{font-size:1.1875rem}
-.note{font-size:1rem;color:var(--muted-fg);margin:1rem 0 0}
+.note{color:var(--muted-fg);margin:1rem 0 0}
 .dim{color:var(--muted-fg)}
-.bad{color:var(--stop)}
+.bad{color:var(--fg);font-weight:700}
 .good{color:var(--accent)}
 .n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .rule,.north,.kpi-line{margin:1.25rem 0;padding:.25rem 0 .25rem 1.1rem;border-left:4px solid var(--accent)}
 .rule{font-weight:700}
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin:1.5rem 0 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.5rem 1.25rem;border-radius:.5rem;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:inherit;font-size:1.0625rem;font-weight:650;text-decoration:none;cursor:pointer}
-.btn:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.5rem 1.25rem;border-radius:.5rem;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:inherit;font-size:1.0625rem;font-weight:650;text-decoration:none;cursor:pointer;transition:filter .2s,transform .2s}
+.btn:hover{text-decoration:underline;filter:brightness(1.08)}
 .btn.ghost{background:transparent;color:var(--accent)}
 a.gl{color:inherit;text-decoration-style:dotted}
 a.gl:hover{color:var(--accent);text-decoration-style:solid}
@@ -93,6 +95,9 @@ a.gl:hover{color:var(--accent);text-decoration-style:solid}
 /* ---------- home ---------- */
 .home{gap:6rem;padding-top:4.5rem}
 .home h2{margin-bottom:1.5rem}
+main{overflow-x:clip}
+.hero{position:relative;isolation:isolate}
+.hero::after{content:"";position:absolute;z-index:-1;right:0;top:-2rem;width:min(18rem,60%);height:18rem;border-radius:50%;background:#0f766e8c;filter:blur(56px);pointer-events:none}
 .hero h1{max-width:28ch;font-size:clamp(2rem,1.35rem + 2.9vw,3.25rem);line-height:1.15}
 .hero .lead{margin:1.5rem 0 0}
 .proof{margin:1.5rem 0 0;padding-left:1.1rem;border-left:4px solid var(--accent)}
@@ -100,18 +105,17 @@ a.gl:hover{color:var(--accent);text-decoration-style:solid}
 .hero .note{margin-top:1.5rem}
 .cards3,.steps{list-style:none;margin:0;padding:0;display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)}
 .cards3>*,.steps>li{border-radius:var(--radius);padding:1.5rem;min-width:0}
-.cards3>*{background:var(--surface)}
 .cards3 p,.steps p{margin:.6rem 0 0}
 .steps{gap:3rem}
-.steps>li{position:relative;border:2px solid var(--border)}
-.steps>li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-2.15rem;width:1rem;height:1rem;margin-left:-.5rem;border:solid var(--accent);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.steps>li{position:relative}
+.steps>li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-2.15rem;width:1rem;height:1rem;margin-left:-.5rem;border:solid var(--mint);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .step-n{display:grid;place-items:center;width:2.25rem;height:2.25rem;margin-bottom:.9rem;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-weight:700}
 @media (min-width:52rem){
   .cards3,.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
   .steps>li:not(:last-child)::after{left:auto;right:-2.1rem;bottom:auto;top:50%;margin:-.5rem 0 0;transform:rotate(-45deg)}
 }
 /* one measure, three agents: grey is context, the accent is APB Guard */
-.hbars{margin:0;max-width:48rem}
+.hbars{margin:0;max-width:48rem;padding:1.5rem;border-radius:var(--radius)}
 .hbars ul{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem}
 .hbars li{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;max-width:none}
 .hbars .who{line-height:1.35}
@@ -130,9 +134,9 @@ a.gl:hover{color:var(--accent);text-decoration-style:solid}
 .act-PAUSE{color:var(--warn);border-color:currentColor}
 .act-PAY,.ev-now,.ev-available{color:var(--accent);border-color:currentColor}
 .ev-design,.ev-roadmap,.ev-pilot,.chip.muted{color:var(--muted-fg)}
-.ev-line{margin:1rem 0 0;color:var(--muted-fg);font-size:1rem}
+.ev-line{margin:1rem 0 0;color:var(--muted-fg)}
 .mk{display:inline-block;width:1em;text-align:center;font-weight:700}
-.mk.ok{color:var(--accent)} .mk.no{color:var(--stop)}
+.mk.ok{color:var(--accent)} .mk.no{color:var(--fg)}
 
 /* ---------- lists and tiles ---------- */
 .checks{margin:0;padding-left:1.25rem}
@@ -149,12 +153,12 @@ a.gl:hover{color:var(--accent);text-decoration-style:solid}
 .wflow-foot{margin:1rem 0 0;color:var(--muted-fg)}
 .sys,.kpis,.offers,.episode{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
 .sys .panel,.kpi,.offer,.fw{border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
-.sys .panel{color:inherit;text-decoration:none}
+.sys .panel{text-decoration:none}
 .sys p,.offer p{margin:.5rem 0 0}
 .kpis{margin:1.5rem 0}
 .kpi-v{font-size:2.25rem;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
 .kpi-l{font-weight:650}
-.kpi-f{font-size:1rem;color:var(--muted-fg)}
+.kpi-f{color:var(--muted-fg)}
 .offer h3{margin-top:.75rem}
 .offer .price{font-weight:700}
 .fw ul{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.75rem}
@@ -206,20 +210,20 @@ a.gl:hover{color:var(--accent);text-decoration-style:solid}
 .tbl tr.rg th{padding-top:1.5rem;color:var(--muted-fg)}
 .tbl tfoot th,.tbl tfoot td{font-weight:700}
 .tid{display:block;color:var(--muted-fg);font-size:.9375rem;font-weight:400}
-.code-block{margin:1rem 0 0;padding:1.1rem;max-height:30rem;overflow:auto;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);font-size:.9375rem;line-height:1.6}
+.code-block{margin:1rem 0 0;padding:1.1rem;max-height:30rem;overflow:auto;border-radius:var(--radius);border:1px solid var(--border);background:#08252a;font-size:.9375rem;line-height:1.6}
 
 /* ---------- video ---------- */
 .video{margin:0;max-width:56rem}
-.video-frame,.yt{position:relative;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;background:#000}
+.video-frame,.yt{position:relative;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;background:#000;border:1px solid var(--border)}
 .video-frame video{position:absolute;inset:0;width:100%;height:100%}
-.video figcaption{margin-top:.9rem;color:var(--muted-fg);font-size:1rem}
+.video figcaption{margin-top:.9rem;color:var(--muted-fg)}
 .yt{max-width:56rem;margin:1.25rem 0}
 .yt-poster,.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yt-poster{display:block}
 .yt-poster img{display:block;width:100%;height:100%;object-fit:cover}
-.yt-play{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#0b6652;border:3px solid #fff}
+.yt-play{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:var(--teal);border:3px solid #fff}
 .yt-play::after{content:"";position:absolute;left:26px;top:20px;border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent #fff}
-.yt-note{position:absolute;left:.75rem;bottom:.75rem;padding:.2rem .6rem;border-radius:.375rem;background:#101614;color:#fff;font-size:.9375rem}
+.yt-note{position:absolute;left:.75rem;bottom:.75rem;padding:.2rem .6rem;border-radius:.375rem;background:#08252a;color:#fff;font-size:.9375rem}
 .transcript{margin-top:1rem;border:1px solid var(--border);border-radius:var(--radius);max-width:56rem}
 .transcript summary{padding:.75rem 1.1rem;cursor:pointer;font-weight:650}
 .transcript p{margin:0;padding:0 1.1rem 1.1rem}
@@ -228,11 +232,58 @@ a.gl:hover{color:var(--accent);text-decoration-style:solid}
 /* ---------- form ---------- */
 .form .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.1rem;margin:1.5rem 0}
 .form label{display:grid;gap:.35rem;font-weight:600;font-size:1rem}
-.form input,.form select{width:100%;min-height:48px;padding:0 .8rem;border-radius:.5rem;border:1px solid var(--control);background:var(--bg);color:var(--fg);font:inherit}
+.form input,.form select{width:100%;min-height:48px;padding:0 .8rem;border-radius:.5rem;border:1px solid var(--control);background:#08252a;color:var(--fg);font:inherit}
 .form .consent{display:flex;gap:.7rem;align-items:center}
 .form .consent input{width:24px;height:24px;min-height:0;flex:none}
-.privacy{color:var(--muted-fg);font-size:1rem}
+.privacy{color:var(--muted-fg)}
 .form-status{min-height:1.6em;font-weight:600;margin-top:1rem}
-.form [aria-invalid="true"]{border:2px solid var(--stop)}
+.form [aria-invalid="true"]{border:3px solid var(--mint)}
 
-@media print{.top,.foot,.btn{display:none}}
+/* ---------- motion ----------
+   .js is set in <head>, .anim by site.js. Without either, or with reduced motion, everything is simply visible. */
+.flowdot{display:none}
+@media (hover:hover){
+  .cards3>*,.steps>li,.offer,.kpi,.sys .panel,.lift{transition:transform .3s var(--ease),box-shadow .3s}
+  .cards3>:hover,.steps>li:hover,.offer:hover,.kpi:hover,.sys .panel:hover,.lift:hover{transform:translateY(-3px)}
+  .cards3>:hover,.steps>li:hover,.offer:hover,.kpi:hover,.sys .panel:hover{box-shadow:0 12px 32px -16px var(--mint)}
+}
+.yt-play{transition:transform .2s}
+.yt-poster:hover .yt-play,.yt-poster:focus-visible .yt-play{transform:scale(1.08)}
+@media (prefers-reduced-motion:no-preference){
+  .logo{animation:spin 12s linear infinite}
+  .hero::after{animation:blob 6s ease-in-out infinite}
+  .yt-play{animation:pulse-ring 1.8s ease-in-out infinite}
+  .js .nav a{animation:slideIn .45s var(--ease) both;animation-delay:calc(var(--k,0)*50ms)}
+  /* sections fade up: on load when already in view, otherwise when scrolled to */
+  .js .page-h,.js .content>section,.js .content>.row3,.js .content>.row2,.js .content>.sim{animation:fadeUp .5s ease-out backwards}
+  .js .content>:nth-child(2){animation-delay:80ms}
+  .anim .content>.wait{animation:none;opacity:0}
+  /* bars, table marks and step numbers */
+  .anim .is-in .b{transition:width 1.2s var(--ease)}
+  .anim [data-inview]:not(.is-in) .b{width:0}
+  .anim [data-ticks]:not(.is-in) .mk{opacity:0}
+  .anim [data-ticks].is-in .mk{animation:tick .45s var(--ease) both}
+  .anim .steps:not(.is-in) .step-n{opacity:0}
+  .anim .steps.is-in .step-n{animation:pop .5s var(--ease) both;animation-delay:calc(var(--k,0)*180ms + 120ms)}
+  /* the payment flows from step to step */
+  .steps>li:not(:last-child)::before{content:"";position:absolute;left:calc(50% - 1px);bottom:-3rem;width:2px;height:3rem;background:repeating-linear-gradient(var(--mint) 0 6px,transparent 6px 12px);opacity:.55;animation:dash-y 1.2s linear infinite}
+  .flowdot{display:block;position:absolute;left:calc(50% - 5px);bottom:-3rem;width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:flow-y 2.4s cubic-bezier(.42,0,.58,1) infinite;animation-delay:calc(var(--k,0)*.5s)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:52rem){
+  .steps>li:not(:last-child)::before{left:auto;right:-3rem;bottom:auto;top:calc(50% - 1px);width:3rem;height:2px;background:repeating-linear-gradient(90deg,var(--mint) 0 6px,transparent 6px 12px);animation-name:dash-x}
+  .flowdot{left:auto;right:-10px;bottom:auto;top:calc(50% - 5px);animation-name:flow-x}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blob{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes tick{from{opacity:0;transform:scale(1.9) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 3px #5eead466}50%{box-shadow:0 0 0 12px #5eead41f}}
+@keyframes dash-x{to{background-position:12px 0}}
+@keyframes dash-y{to{background-position:0 12px}}
+@keyframes flow-x{0%{transform:none;opacity:0}15%,85%{opacity:1}100%{transform:translateX(38px);opacity:0}}
+@keyframes flow-y{0%{transform:translateY(-38px);opacity:0}15%,85%{opacity:1}100%{transform:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media print{.top,.foot,.btn{display:none}.content>*{opacity:1!important;animation:none!important}}

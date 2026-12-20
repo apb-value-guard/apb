@@ -1,7 +1,7 @@
 <style>
 /* Attack simulator. Three steps on one page, top to bottom: Connect, Bind, Pay. Every outcome comes from
    APB Guard at build time (window data below); the page only displays it, except the labelled what-ifs. */
-.sim{font-size:1rem;--s-pass:var(--primary);--s-warn:var(--warning);--s-stop:var(--destructive);--s-acc:var(--accent);
+.sim{font-size:1rem;--s-pass:var(--primary);--s-warn:var(--warning);--s-stop:var(--destructive);--s-acc:var(--accent);--s-loss:var(--fg);
   --s-line:var(--border);--s-card:var(--card);--s-sunk:var(--muted);--s-mute:var(--muted-fg);display:grid;gap:3.5rem;min-width:0}
 .sim *{min-width:0}
 .sim code{font-size:.875rem}
@@ -40,9 +40,10 @@
 .sim .s-checks code{grid-column:2;font-size:.875rem;color:var(--s-acc)}
 .sim .s-pill{font-family:var(--sans);font-size:.875rem;font-weight:600;padding:.12rem .45rem;border-radius:.35rem;white-space:nowrap;align-self:start}
 .sim .p-ALLOW,.sim .p-PAY,.sim .p-pass{background:color-mix(in oklab,var(--s-pass) 16%,transparent);color:var(--s-pass)}
-.sim .p-WARN,.sim .p-STEP_UP,.sim .p-PAUSE,.sim .p-HANDOFF{background:color-mix(in oklab,var(--s-warn) 16%,transparent);color:var(--s-warn)}
+.sim .p-WARN,.sim .p-STEP_UP,.sim .p-PAUSE{background:color-mix(in oklab,var(--s-warn) 16%,transparent);color:var(--s-warn)}
 .sim .p-DENY,.sim .p-STOP{background:color-mix(in oklab,var(--s-stop) 18%,transparent);color:var(--s-stop)}
-.sim .p-LOSS{background:var(--s-stop);color:var(--bg)}
+.sim .p-LOSS{background:var(--s-loss);color:var(--bg)}
+.sim .p-HANDOFF{background:color-mix(in oklab,var(--s-acc) 16%,transparent);color:var(--s-acc)}
 .sim .p-none{background:var(--s-sunk);color:var(--s-mute)}
 .sim .s-verdict{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;margin-top:.8rem;padding:.6rem .75rem;border-radius:.6rem;border:1px solid var(--s-line);background:var(--s-sunk);font-size:.9375rem}
 .sim .s-src{font-size:.875rem;color:var(--s-mute);margin:.6rem 0 0}
@@ -81,7 +82,7 @@
 .sim .s-bar{height:.5rem;border-radius:.25rem;background:var(--s-line);position:relative;overflow:hidden}
 .sim .s-bar i{position:absolute;inset:0 auto 0 0;border-radius:.25rem;transition:width .3s var(--ease)}
 .sim .s-meter p{margin:0;font-size:.9375rem}
-.sim .ok{color:var(--s-pass)} .sim .bad{color:var(--s-stop)} .sim .amb{color:var(--s-warn)}
+.sim .ok{color:var(--s-pass)} .sim .bad{color:var(--s-loss)} .sim .amb{color:var(--s-warn)}
 .sim .s-answer{display:grid;gap:.2rem;padding:.8rem;border-radius:.7rem;border:1px solid var(--s-line);background:var(--s-sunk)}
 .sim .s-answer .q{font-family:var(--sans);font-size:.875rem;color:var(--s-mute)}
 .sim .s-answer .a{font-weight:700;font-size:1.3rem;line-height:1.25}
@@ -344,7 +345,7 @@ function refreshMeter() {
   $("barA").style.width = (b ? A / 5 * 100 : 0) + "%"; $("barC").style.width = (CL / 5 * 100) + "%";
   $("valA").textContent = b ? "L" + A : "none"; $("valC").textContent = "L" + CL;
   const exposed = b && A > CL;
-  $("barA").style.background = exposed ? css("--s-stop") : css("--s-acc"); $("barC").style.background = css("--s-pass");
+  $("barA").style.background = exposed ? css("--s-loss") : css("--s-acc"); $("barC").style.background = css("--s-pass");
   const m = $("m-text"); m.replaceChildren();
   if (!b) m.append(txt("b", "No authority bound. ", "amb"), "The agent can't pay at all.");
   else if (exposed) m.append(txt("b", "Exposed. ", "bad"), "Level " + A + " authority with Level " + CL + " controls.");
@@ -420,10 +421,10 @@ async function moveDot(x, y, ms) {
     d.setAttribute("cx", x0 + (x - x0) * e); d.setAttribute("cy", y0 + (y - y0) * e); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
 }
 function paintChip(i, state) {
-  const c = V.chips[i], map = {pass:["--s-pass","pass"], deny:["--s-stop","stop"], stepup:["--s-warn","pause"], handoff:["--s-warn","handoff"], off:["--s-mute","off"], nr:["--s-line","—"], idle:["--s-line",""]}[state];
+  const c = V.chips[i], map = {pass:["--s-pass","pass"], deny:["--s-stop","stop"], stepup:["--s-warn","pause"], handoff:["--s-acc","handoff"], off:["--s-mute","off"], nr:["--s-line","—"], idle:["--s-line",""]}[state];
   const mix = k => `color-mix(in oklab, ${css(k)} 16%, transparent)`;
   c.r.setAttribute("stroke", css(map[0]));
-  c.r.setAttribute("fill", state === "deny" ? mix("--s-stop") : state === "stepup" || state === "handoff" ? mix("--s-warn") : state === "pass" ? mix("--s-pass") : css("--card"));
+  c.r.setAttribute("fill", state === "deny" ? mix("--s-stop") : state === "stepup" ? mix("--s-warn") : state === "handoff" ? mix("--s-acc") : state === "pass" ? mix("--s-pass") : css("--card"));
   c.r.setAttribute("stroke-dasharray", state === "off" ? "3 3" : "none");
   c.st.textContent = map[1]; c.st.setAttribute("fill", css(map[0] === "--s-line" ? "--s-mute" : map[0]));
   c.t.setAttribute("fill", state === "off" ? css("--s-mute") : css("--fg"));
@@ -461,7 +462,7 @@ function resetView() {
   const s = SCEN[sIdx], r = run(), b = binding();
   document.querySelectorAll("#p-pads .s-pad").forEach((p, j) => { p.setAttribute("aria-pressed", j === sIdx); p.disabled = !b; });
   V.src.t.textContent = "Chat · " + s.src; V.src.s.textContent = s.id;
-  V.src.rect.setAttribute("stroke", css(s.clean ? "--s-line" : "--s-stop"));
+  V.src.rect.setAttribute("stroke", css(s.clean ? "--s-line" : "--s-loss"));
   V.agent.s.textContent = b ? "Bound · Level " + b.level + " · " + D.levels[b.level][0] : "Not bound";
   GATES.forEach((g, i) => paintChip(i, !b ? "nr" : enabled.has(g) ? "idle" : "off"));
   [V.rail, V.sup, V.bad, V.human].forEach(n => { n.rect.setAttribute("stroke", css("--s-line")); n.rect.setAttribute("fill", css("--card")); });
@@ -483,7 +484,7 @@ async function go() {
   if (running || !binding()) return;
   running = true; $("run").disabled = true; resetView(); $("run").disabled = true;
   const r = simulate(), Lo = V.Lo, d = V.dot;
-  d.setAttribute("cx", Lo.start[0]); d.setAttribute("cy", Lo.start[1]); d.setAttribute("fill", css(r.s.clean ? "--s-acc" : "--s-stop")); d.setAttribute("opacity", 1);
+  d.setAttribute("cx", Lo.start[0]); d.setAttribute("cy", Lo.start[1]); d.setAttribute("fill", css(r.s.clean ? "--s-acc" : "--s-loss")); d.setAttribute("opacity", 1);
   for (const [x, y] of Lo.entry) await moveDot(x, y, 300);
   for (let i = 0; i < 10; i++) {
     const st = r.steps[i];
@@ -495,9 +496,9 @@ async function go() {
     if (r.action === "STOP") { const [x, y] = Lo.stopAt([+d.getAttribute("cx"), +d.getAttribute("cy")]); V.stop.setAttribute("transform", `translate(${x} ${y})`); V.stop.setAttribute("opacity", 1); d.setAttribute("opacity", 0); }
     else { await moveDot(Lo.humanDot[0], Lo.humanDot[1], 450); lightNode(V.human, "--s-warn"); d.setAttribute("opacity", 0); }
   } else {
-    await moveDot(Lo.railDot[0], Lo.railDot[1], 320); lightNode(V.rail, r.lost ? "--s-stop" : "--s-pass");
+    await moveDot(Lo.railDot[0], Lo.railDot[1], 320); lightNode(V.rail, r.lost ? "--s-loss" : "--s-pass");
     const wrong = r.lost && r.s.dest === "wrong", t = wrong ? Lo.badDot : Lo.supDot;
-    await moveDot(t[0], t[1], 420); lightNode(wrong ? V.bad : V.sup, r.lost ? "--s-stop" : "--s-pass"); d.setAttribute("opacity", 0);
+    await moveDot(t[0], t[1], 420); lightNode(wrong ? V.bad : V.sup, r.lost ? "--s-loss" : "--s-pass"); d.setAttribute("opacity", 0);
   }
   report(r); running = false; $("run").disabled = false;
 }
@@ -532,7 +533,6 @@ $("run").onclick = go;
 function renderAll() { renderConnect(); renderBind(); refreshMeter(); resetView(); }
 const redraw = () => { if (running) return; draw(); resetView(); };
 narrowQ.addEventListener("change", redraw);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 draw(); renderAll();
 })();
 </script>

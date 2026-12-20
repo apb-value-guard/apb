@@ -1,6 +1,6 @@
 # paymentsbenchmark.com
 
-Static source for <https://paymentsbenchmark.com>: the APB v3.1 category, method, benchmark, evidence and enterprise site. Every page is pre-rendered HTML that works without JavaScript; scripts only add the form helper, the click-to-load video and the simulator. No cookies, no trackers.
+Static source for <https://paymentsbenchmark.com>: the APB v3.1 category, method, benchmark, evidence and enterprise site. Every page is pre-rendered HTML that works without JavaScript; scripts only add motion (off with prefers-reduced-motion), the form helper, the click-to-load video and the simulator. No cookies, no trackers.
 
 ## Data
 

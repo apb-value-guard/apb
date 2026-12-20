@@ -1,5 +1,41 @@
-/* paymentsbenchmark.com · progressive enhancement only: the request form helper and
+/* paymentsbenchmark.com · progressive enhancement only: motion, the request form helper and
    the click-to-load explainer video. Every word and number is already in the HTML. */
+// ---- Motion: section fade-ins, bars, table marks and count-ups. Off with reduced motion. ----
+(function () {
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var root = document.documentElement;
+  var each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+  // Counts up to the figure already in the page, then puts that exact text back.
+  function countUp(el) {
+    var text = el.textContent, m = /^([0-9]+)([.]([0-9]+))?%$/.exec(text);
+    if (!m) return;
+    var to = parseFloat(text), dec = (m[3] || "").length, t0 = null;
+    var step = function (ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / 1600);
+      el.textContent = p < 1 ? (to * (1 - Math.pow(1 - p, 3))).toFixed(dec) + "%" : text;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.classList.remove("wait");
+      e.target.classList.add("is-in");
+      if (e.target.hasAttribute("data-count")) countUp(e.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  each(".content>section,.content>.row2,.content>.row3", function (el) {
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // already fading in on load
+    el.classList.add("wait");
+    io.observe(el);
+  });
+  each("[data-inview],[data-count],.steps", function (el) { io.observe(el); });
+  root.classList.add("anim");
+})();
+
 // ---- APB v3.1: pilot request. No server: it opens the visitor's own mail app. ----
 (function () {
   var form = document.getElementById("pilot-form");

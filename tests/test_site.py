@@ -85,3 +85,13 @@ def test_acronyms_link_to_the_glossary_once():
     entries = re.search(r'<dl class="kv2 glossary">(.*?)</dl>', PAGES["method"], re.S).group(1)
     assert entries.count("<dt ") == len(glossary.TERMS) and "<a " not in entries
     assert 'class="gl" href="/method#g-pci-dss"' in PAGES["security"]
+
+
+def test_dark_palette_and_motion_respect_reduced_motion():
+    css = (SITE / "src" / "assets" / "site.css").read_text("utf-8")
+    js = (SITE / "src" / "assets" / "site.js").read_text("utf-8")
+    assert all(colour in css for colour in ("#0b2e33", "#0f766e", "#5eead4", "#f1f5f4"))
+    assert "@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important" in css
+    assert "(prefers-reduced-motion: reduce)" in js
+    for html in PAGES.values():
+        assert 'class="logo"' in html and '<meta name="color-scheme" content="dark">' in html

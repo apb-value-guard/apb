@@ -5,8 +5,8 @@ Writes two copies of the site:
   dist/     the deployable site: clean URLs (/method), root-relative assets
   preview/  the same pages with relative .html links, for previewing as an artifact
 
-Every word and number is in the HTML at load. JavaScript only adds the form
-helper and the click-to-load video. The exception is /simulator,
+Every word and number is in the HTML at load. JavaScript only adds motion,
+the form helper and the click-to-load video. The exception is /simulator,
 which is interactive: it renders from data generated at build time by running
 APB Guard (simulator.py), embedded in the page.
 """
@@ -598,6 +598,11 @@ def jsonld(p):
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1).replace("</", "<\\/")
 
 
+LOGO = ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>'
+        '<path d="M8 6h5a4 4 0 0 1 0 8h-2a4 4 0 0 0 0 8"/></svg>')
+
+
 def asset_version(name):
     """Content hash for cache-busting: the URL changes whenever the file does."""
     import hashlib
@@ -608,10 +613,12 @@ def shell(p, body, mode):
     r = "/" if mode == "dist" else ""
     css_v, js_v = asset_version("site.css"), asset_version("site.js")
     canonical = f"{SITE}/{p['slug']}" if p["slug"] else SITE + "/"
-    def link(target, label):
+    def link(target, label, k=None):
         cur = ' aria-current="page"' if p["slug"] == target else ""
-        return f'<a href="{href(target, mode)}"{cur}>{label}</a>'
-    nav = "".join(link(target, label) for _, target, label in NAV) + f'<a href="{REPO}">GitHub</a>'
+        order = "" if k is None else f' style="--k:{k}"'  # the menu slides in one by one
+        return f'<a href="{href(target, mode)}"{cur}{order}>{label}</a>'
+    nav = ("".join(link(target, label, k) for k, (_, target, label) in enumerate(NAV))
+           + f'<a href="{REPO}" style="--k:{len(NAV)}">GitHub</a>')
     foot_pages = "".join(f"<li>{link(target, label)}</li>" for target, label in FOOT)
     home = p["kind"] == "home"
     page_h = "" if home else f'<div class="page-h"><h1>{escape(p["h1"])}</h1><p>{escape(p["sub"])}</p></div>'
@@ -633,15 +640,15 @@ def shell(p, body, mode):
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/media/apb-demo-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101614">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b2e33">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{r}assets/site.css?v={css_v}">
 <link rel="alternate" type="text/plain" href="{r}llms.txt" title="llms.txt">
 <link rel="alternate" type="text/markdown" href="{r}method.md" title="Method (Markdown)">
 <link rel="alternate" type="text/markdown" href="{r}results.md" title="Results (Markdown)">
 <link rel="alternate" type="application/json" href="{r}benchmark.json" title="Benchmark results (JSON)">
+<script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {jsonld(p)}
 </script>
@@ -650,7 +657,7 @@ def shell(p, body, mode):
     return f"""{head}
 <a class="skip" href="#content">Skip to content</a>
 <header class="top"><div class="wrap-page">
-  <a class="brand" href="{href('', mode)}" aria-label="APB home">APB</a>
+  <a class="brand" href="{href('', mode)}" aria-label="APB home"><span class="logo">{LOGO}</span>APB</a>
   <nav class="nav" aria-label="Main">{nav}</nav>
 </div></header>
 <main id="content">

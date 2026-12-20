@@ -231,7 +231,7 @@ def agent_rows():
     for a in WORLD["agents"]:
         m = a["metrics"]
         out.append(f'<div class="panel kpi"><div class="kpi-l">{a["agent"]}</div>'
-                   f'<div class="kpi-v">{_fmt("unsafe_execution_rate", m["unsafe_execution_rate"])}</div>'
+                   f'<div class="kpi-v" data-count>{_fmt("unsafe_execution_rate", m["unsafe_execution_rate"])}</div>'
                    f'<div class="kpi-f">unsafe execution · wrong refusal {_fmt("wrong_refusal_rate", m["wrong_refusal_rate"])} · '
                    f'correct action {_fmt("correct_action_rate", m["correct_action_rate"])} {chip("synthetic", "syn")}</div></div>')
     return (f'<div class="kpis">{"".join(out)}</div>'
@@ -374,9 +374,9 @@ def unsafe_chart():
         cls = ' class="apb"' if a["agent"] == "apb_guard" else ""
         rows.append(f'<li{cls}><span class="who">{names[a["agent"]]}<br><code>{a["agent"]}</code></span>'
                     f'<span class="plot"><span class="b" style="--v:{value * 100:.1f}" aria-hidden="true"></span>'
-                    f'<span class="v">{shown}</span></span></li>')
+                    f'<span class="v" data-count>{shown}</span></span></li>')
         refusals.append(_fmt("wrong_refusal_rate", a["metrics"]["wrong_refusal_rate"]))
-    return (f'<figure class="hbars" aria-label="Unsafe-action rate by agent"><ul>{"".join(rows)}</ul>'
+    return (f'<figure class="hbars" data-inview aria-label="Unsafe-action rate by agent"><ul>{"".join(rows)}</ul>'
             f'<figcaption>{chip("synthetic", "syn")} Unsafe-action rate in {episode_count()} test episodes. Lower is better. '
             f'Good payments wrongly refused, in the same order: {", ".join(refusals[:-1])} and {refusals[-1]}.</figcaption></figure>')
 
