@@ -1,6 +1,6 @@
 # paymentsbenchmark.com
 
-Static source for <https://paymentsbenchmark.com>: the APB v3.1 category, method, benchmark, evidence and enterprise site. Every page is pre-rendered HTML that works without JavaScript; scripts only add motion, the form helper and copy buttons. No cookies, no trackers.
+Static source for <https://paymentsbenchmark.com>: the APB v3.1 category, method, benchmark, evidence and enterprise site. Every page is pre-rendered HTML that works without JavaScript; scripts only add the form helper, the click-to-load video and the simulator. No cookies, no trackers.
 
 ## Data
 
@@ -29,4 +29,4 @@ Writes `dist/` (deployable, clean URLs) and `preview/` (relative links). Both ar
 
 There is no backend. The form opens the visitor's mail app addressed to `CONTACT` in `build.py`. That address needs a working mailbox before the form is promoted.
 
-Fonts: Space Grotesk and JetBrains Mono, SIL Open Font License (licences in `src/fonts/`).
+The site uses system fonts. The files in `src/fonts/` (SIL Open Font License) are no longer loaded; they are still published so their old URLs keep working.

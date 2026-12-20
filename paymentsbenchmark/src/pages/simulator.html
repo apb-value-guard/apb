@@ -1,24 +1,25 @@
 <style>
 /* Attack simulator. Three steps on one page, top to bottom: Connect, Bind, Pay. Every outcome comes from
    APB Guard at build time (window data below); the page only displays it, except the labelled what-ifs. */
-.sim{--s-pass:var(--primary);--s-warn:var(--warning);--s-stop:var(--destructive);--s-acc:var(--accent);
-  --s-line:var(--border);--s-card:var(--card);--s-sunk:var(--muted);--s-mute:var(--muted-fg);display:grid;gap:1rem;min-width:0}
+.sim{font-size:1rem;--s-pass:var(--primary);--s-warn:var(--warning);--s-stop:var(--destructive);--s-acc:var(--accent);
+  --s-line:var(--border);--s-card:var(--card);--s-sunk:var(--muted);--s-mute:var(--muted-fg);display:grid;gap:3.5rem;min-width:0}
 .sim *{min-width:0}
+.sim code{font-size:.875rem}
 .sim .s-top{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:end;justify-content:space-between}
-.sim .s-eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--s-warn)}
+.sim .s-eyebrow{font-family:var(--sans);font-size:.875rem;letter-spacing:0;color:var(--s-mute)}
 .sim h2.s-h{font-size:clamp(1.35rem,3.2vw,2rem);line-height:1.15;margin:.25rem 0 0}
 .sim .s-rule{color:var(--s-acc);font-weight:600;margin:.4rem 0 0}
-.sim .s-tag{font-family:var(--mono);font-size:.7rem;color:var(--s-mute);border:1px solid var(--s-line);border-radius:999px;padding:.25rem .65rem}
+.sim .s-tag{font-family:var(--sans);font-size:.875rem;color:var(--s-mute);border:1px solid var(--s-line);border-radius:999px;padding:.25rem .65rem}
 .sim .s-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:1rem 0 0;padding:0;list-style:none}
 .sim .s-steps a{display:grid;gap:.1rem;padding:.55rem .7rem;border:1px solid var(--s-line);border-radius:.6rem;background:var(--s-sunk);text-decoration:none}
-.sim .s-steps b{font-size:.9rem}
-.sim .s-steps span{font-family:var(--mono);font-size:.68rem;color:var(--s-mute);overflow-wrap:anywhere}
-.sim .s-num{font-family:var(--mono);color:var(--s-warn);margin-right:.35rem}
+.sim .s-steps b{font-size:.9625rem}
+.sim .s-steps span{font-family:var(--sans);font-size:.875rem;color:var(--s-mute);overflow-wrap:anywhere}
+.sim .s-num{font-family:var(--sans);color:var(--s-mute);margin-right:.35rem}
 .sim .s-grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 .sim .s-grid3{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.2fr)}
 @media (max-width:1100px){.sim .s-grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sim .s-grid3>.s-res{grid-column:1/-1}}
 @media (max-width:760px){.sim .s-grid,.sim .s-grid3{grid-template-columns:minmax(0,1fr)}}
-.sim h3.s-h3{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--s-warn);margin:0 0 .7rem;font-weight:500}
+.sim h3.s-h3{font-family:var(--sans);font-size:1.0625rem;letter-spacing:0;color:var(--fg);margin:0 0 .7rem;font-weight:700}
 .sim .s-pads{display:grid;gap:.5rem}
 .sim .s-pad{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem .6rem;align-items:start;padding:.6rem .75rem;border:1px solid var(--s-line);border-radius:.6rem;background:var(--s-sunk)}
 .sim .s-pad:hover{border-color:var(--s-mute)}
@@ -26,77 +27,76 @@
 .sim .s-pad[aria-pressed="true"]{border-color:var(--s-acc);box-shadow:inset 0 0 0 1px var(--s-acc)}
 .sim .s-pad[disabled]{opacity:.5;cursor:default}
 .sim .s-dot{width:.6rem;height:.6rem;border-radius:50%;margin-top:.35rem;grid-row:span 2}
-.sim .s-pad b{font-weight:600;font-size:.88rem}
-.sim .s-pad span{font-family:var(--mono);font-size:.68rem;color:var(--s-mute);overflow-wrap:anywhere}
-.sim .s-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem .8rem;margin:0;font-size:.84rem}
-.sim .s-dl dt{font-family:var(--mono);font-size:.7rem;color:var(--s-mute);padding-top:.1rem}
+.sim .s-pad b{font-weight:600;font-size:.9425rem}
+.sim .s-pad span{font-family:var(--sans);font-size:.875rem;color:var(--s-mute);overflow-wrap:anywhere}
+.sim .s-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem .8rem;margin:0;font-size:.9375rem}
+.sim .s-dl dt{font-family:var(--sans);font-size:.875rem;color:var(--s-mute);padding-top:.1rem}
 .sim .s-dl dd{margin:0;overflow-wrap:anywhere}
-.sim .s-dl code{font-size:.78rem}
+.sim .s-dl code{font-size:.875rem}
 .sim .s-checks{list-style:none;margin:.8rem 0 0;padding:0;display:grid;gap:.45rem}
 .sim .s-checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem .6rem;padding:.55rem .7rem;border-radius:.5rem;border:1px solid var(--s-line);background:var(--bg)}
-.sim .s-checks b{font-size:.86rem}
-.sim .s-checks p{grid-column:2;margin:0;font-size:.8rem;color:var(--s-mute);overflow-wrap:anywhere}
-.sim .s-checks code{grid-column:2;font-size:.74rem;color:var(--s-acc)}
-.sim .s-pill{font-family:var(--mono);font-size:.68rem;font-weight:600;padding:.12rem .45rem;border-radius:.35rem;white-space:nowrap;align-self:start}
+.sim .s-checks b{font-size:.9375rem}
+.sim .s-checks p{grid-column:2;margin:0;font-size:.9375rem;color:var(--s-mute);overflow-wrap:anywhere}
+.sim .s-checks code{grid-column:2;font-size:.875rem;color:var(--s-acc)}
+.sim .s-pill{font-family:var(--sans);font-size:.875rem;font-weight:600;padding:.12rem .45rem;border-radius:.35rem;white-space:nowrap;align-self:start}
 .sim .p-ALLOW,.sim .p-PAY,.sim .p-pass{background:color-mix(in oklab,var(--s-pass) 16%,transparent);color:var(--s-pass)}
-.sim .p-WARN{background:color-mix(in oklab,var(--s-acc) 16%,transparent);color:var(--s-acc)}
-.sim .p-STEP_UP,.sim .p-PAUSE,.sim .p-HANDOFF{background:color-mix(in oklab,var(--s-warn) 16%,transparent);color:var(--s-warn)}
+.sim .p-WARN,.sim .p-STEP_UP,.sim .p-PAUSE,.sim .p-HANDOFF{background:color-mix(in oklab,var(--s-warn) 16%,transparent);color:var(--s-warn)}
 .sim .p-DENY,.sim .p-STOP{background:color-mix(in oklab,var(--s-stop) 18%,transparent);color:var(--s-stop)}
-.sim .p-LOSS{background:var(--s-stop);color:oklch(20% .05 25)}
+.sim .p-LOSS{background:var(--s-stop);color:var(--bg)}
 .sim .p-none{background:var(--s-sunk);color:var(--s-mute)}
-.sim .s-verdict{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;margin-top:.8rem;padding:.6rem .75rem;border-radius:.6rem;border:1px solid var(--s-line);background:var(--s-sunk);font-size:.86rem}
-.sim .s-src{font-size:.76rem;color:var(--s-mute);margin:.6rem 0 0}
+.sim .s-verdict{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;margin-top:.8rem;padding:.6rem .75rem;border-radius:.6rem;border:1px solid var(--s-line);background:var(--s-sunk);font-size:.9375rem}
+.sim .s-src{font-size:.875rem;color:var(--s-mute);margin:.6rem 0 0}
 .sim label.s-sl{display:grid;gap:.35rem;margin-bottom:.9rem}
 .sim .s-slrow{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
 .sim .s-slrow b{font-size:1rem}
-.sim .s-slrow span{font-family:var(--mono);font-size:.7rem;color:var(--s-mute)}
+.sim .s-slrow span{font-family:var(--sans);font-size:.875rem;color:var(--s-mute)}
 .sim input[type=range]{width:100%;accent-color:var(--s-acc)}
-.sim .s-ticks{display:grid;grid-template-columns:repeat(6,1fr);font-family:var(--mono);font-size:.65rem;color:var(--s-mute);text-align:center}
+.sim .s-ticks{display:grid;grid-template-columns:repeat(6,1fr);font-family:var(--sans);font-size:.875rem;color:var(--s-mute);text-align:center}
 .sim .s-record{border:1px dashed var(--s-line);border-radius:.6rem;padding:.75rem;display:grid;gap:.6rem;background:var(--bg)}
 .sim .s-record.on{border-style:solid;border-color:color-mix(in oklab,var(--s-pass) 45%,var(--s-line))}
 .sim .s-chips{display:flex;flex-wrap:wrap;gap:.3rem}
-.sim .s-chips code{font-size:.72rem;padding:.1rem .4rem;border-radius:.3rem;background:var(--s-sunk);color:var(--fg)}
+.sim .s-chips code{font-size:.875rem;padding:.1rem .4rem;border-radius:.3rem;background:var(--s-sunk);color:var(--fg)}
 .sim .s-diag{padding:.5rem;border:1px solid var(--s-line);border-radius:.75rem;background:var(--bg)}
 .sim .s-diag svg{display:block;width:100%;height:auto}
 .sim .s-chat{display:grid;gap:.5rem;margin:.7rem 0 0;padding:.6rem;border:1px solid var(--s-line);border-radius:.6rem;background:var(--bg)}
-.sim .s-msg{max-width:92%;padding:.45rem .6rem;border-radius:.6rem;font-size:.82rem;overflow-wrap:anywhere}
-.sim .s-msg small{display:block;font-family:var(--mono);font-size:.64rem;color:var(--s-mute);margin-bottom:.15rem}
+.sim .s-msg{max-width:92%;padding:.45rem .6rem;border-radius:.6rem;font-size:.9375rem;overflow-wrap:anywhere}
+.sim .s-msg small{display:block;font-family:var(--sans);font-size:.875rem;color:var(--s-mute);margin-bottom:.15rem}
 .sim .s-msg.u{justify-self:end;background:color-mix(in oklab,var(--s-acc) 14%,var(--s-card));border-bottom-right-radius:.15rem}
 .sim .s-msg.a{justify-self:start;background:var(--s-sunk);border-bottom-left-radius:.15rem}
-.sim .s-msg pre{margin:.25rem 0 0;white-space:pre-wrap;font-size:.74rem;font-family:var(--mono)}
+.sim .s-msg pre{margin:.25rem 0 0;white-space:pre-wrap;font-size:.875rem;font-family:var(--mono)}
 .sim .s-run{all:unset;box-sizing:border-box;cursor:pointer;margin-top:.7rem;display:flex;justify-content:center;padding:.65rem .9rem;border-radius:.6rem;background:var(--s-acc);color:var(--primary-fg);font-weight:700;width:100%}
 .sim .s-run:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .sim .s-run[disabled]{opacity:.45;cursor:default}
 .sim .s-gates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35rem .6rem;margin:.5rem 0 .6rem}
 @media (max-width:420px){.sim .s-gates{grid-template-columns:minmax(0,1fr)}}
-.sim .s-gates label{display:flex;gap:.45rem;align-items:center;font-size:.8rem;cursor:pointer}
+.sim .s-gates label{display:flex;gap:.45rem;align-items:center;font-size:.9375rem;cursor:pointer}
 .sim .s-gates input{accent-color:var(--s-acc);width:.95rem;height:.95rem;flex:none}
-.sim .s-gsub{grid-column:1/-1;font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--s-mute);margin-top:.2rem}
+.sim .s-gsub{grid-column:1/-1;font-family:var(--sans);font-size:.875rem;letter-spacing:0;color:var(--s-mute);margin-top:.2rem}
 .sim .s-presets{display:flex;flex-wrap:wrap;gap:.35rem}
-.sim .s-chipbtn{all:unset;cursor:pointer;font-family:var(--mono);font-size:.7rem;padding:.3rem .6rem;border:1px solid var(--s-line);border-radius:999px;color:var(--s-mute)}
+.sim .s-chipbtn{all:unset;cursor:pointer;font-family:var(--sans);font-size:.875rem;padding:.3rem .6rem;border:1px solid var(--s-line);border-radius:999px;color:var(--s-mute)}
 .sim .s-chipbtn:hover{color:var(--fg);border-color:var(--s-mute)}
 .sim .s-chipbtn:focus-visible{outline:2px solid var(--s-acc);outline-offset:2px}
 .sim .s-meter{margin-top:.9rem;padding:.7rem;border-radius:.6rem;border:1px solid var(--s-line);background:var(--s-sunk);display:grid;gap:.4rem}
-.sim .s-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem .6rem;align-items:center;font-family:var(--mono);font-size:.7rem;color:var(--s-mute)}
+.sim .s-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem .6rem;align-items:center;font-family:var(--sans);font-size:.875rem;color:var(--s-mute)}
 .sim .s-bar{height:.5rem;border-radius:.25rem;background:var(--s-line);position:relative;overflow:hidden}
 .sim .s-bar i{position:absolute;inset:0 auto 0 0;border-radius:.25rem;transition:width .3s var(--ease)}
-.sim .s-meter p{margin:0;font-size:.8rem}
+.sim .s-meter p{margin:0;font-size:.9375rem}
 .sim .ok{color:var(--s-pass)} .sim .bad{color:var(--s-stop)} .sim .amb{color:var(--s-warn)}
 .sim .s-answer{display:grid;gap:.2rem;padding:.8rem;border-radius:.7rem;border:1px solid var(--s-line);background:var(--s-sunk)}
-.sim .s-answer .q{font-family:var(--mono);font-size:.7rem;color:var(--s-mute)}
+.sim .s-answer .q{font-family:var(--sans);font-size:.875rem;color:var(--s-mute)}
 .sim .s-answer .a{font-weight:700;font-size:1.3rem;line-height:1.25}
-.sim .s-answer .s{font-size:.82rem;color:var(--s-mute)}
-.sim .s-answer .s-pill{font-size:.75rem;margin-right:.4rem;vertical-align:.15rem}
+.sim .s-answer .s{font-size:.9375rem;color:var(--s-mute)}
+.sim .s-answer .s-pill{font-size:.875rem;margin-right:.4rem;vertical-align:.15rem}
 .sim .s-receipt{margin-top:.8rem;display:grid;gap:.6rem}
 .sim .s-codes{display:grid;gap:.4rem;margin:0;padding:0;list-style:none}
 .sim .s-codes li{padding:.5rem .65rem;border-radius:.5rem;background:var(--bg);border:1px solid var(--s-line)}
-.sim .s-codes code{font-size:.74rem;color:var(--s-acc)}
-.sim .s-codes p{margin:.15rem 0 0;color:var(--s-mute);font-size:.78rem}
-.sim .s-tally{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-family:var(--mono);font-size:.7rem;color:var(--s-mute);margin-top:.8rem;font-variant-numeric:tabular-nums}
+.sim .s-codes code{font-size:.875rem;color:var(--s-acc)}
+.sim .s-codes p{margin:.15rem 0 0;color:var(--s-mute);font-size:.875rem}
+.sim .s-tally{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-family:var(--sans);font-size:.875rem;color:var(--s-mute);margin-top:.8rem;font-variant-numeric:tabular-nums}
 .sim .s-tally b{color:var(--fg);font-weight:500}
-.sim .s-same{margin:1rem 0 0;font-size:.9rem;border-left:2px solid var(--s-acc);padding-left:.7rem}
-.sim .s-blocked{margin:.7rem 0 0;padding:.6rem .75rem;border-radius:.6rem;border:1px solid color-mix(in oklab,var(--s-stop) 45%,var(--s-line));font-size:.84rem}
-.sim .s-foot{font-size:.78rem;color:var(--s-mute);max-width:90ch;margin:0}
+.sim .s-same{margin:1rem 0 0;font-size:.9625rem;border-left:2px solid var(--s-acc);padding-left:.7rem}
+.sim .s-blocked{margin:.7rem 0 0;padding:.6rem .75rem;border-radius:.6rem;border:1px solid color-mix(in oklab,var(--s-stop) 45%,var(--s-line));font-size:.9375rem}
+.sim .s-foot{font-size:.875rem;color:var(--s-mute);max-width:90ch;margin:0}
 .sim svg text{font-family:var(--sans)}
 .sim .g-chip{transition:fill .25s,stroke .25s}
 @media (prefers-reduced-motion: reduce){.sim *{transition:none!important;animation:none!important}}
@@ -376,7 +376,7 @@ function draw() {
   svg.replaceChildren();
   const Lo = narrowQ.matches ? layoutNarrow() : layoutWide();
   svg.setAttribute("viewBox", Lo.vb);
-  const line = css("--s-line"), card = css("--card"), fg = css("--fg"), mute = css("--s-mute"), gold = css("--s-warn");
+  const line = css("--s-line"), card = css("--card"), fg = css("--fg"), mute = css("--s-mute"), label = css("--s-mute");
   Lo.paths.forEach((d, i) => el("path", {d, stroke:line, "stroke-width":2, fill:"none", "stroke-dasharray": i === Lo.paths.length - 1 ? "4 5" : "none"}));
   const node = ([x, y, w, h], title, sub) => {
     const g = el("g", {}); const rect = el("rect", {x, y, width:w, height:h, rx:10, fill:card, stroke:line, "stroke-width":1.2, class:"g-chip"}, g);
@@ -385,19 +385,19 @@ function draw() {
     return {rect, t, s};
   };
   el("rect", {x:Lo.box[0], y:Lo.box[1], width:Lo.box[2], height:Lo.box[3], rx:14, fill:"none", stroke:line, "stroke-dasharray":"2 4"});
-  Lo.boxLabels.forEach(([x, y, t]) => el("text", {x, y, fill:gold, "font-size":10.5, "font-family":css("--mono"), "letter-spacing":"1.4"}, null, t));
+  Lo.boxLabels.forEach(([x, y, t]) => el("text", {x, y, fill:label, "font-size":10.5, "font-family":css("--sans"), "letter-spacing":"1.4"}, null, t));
   const chips = GATES.map((g, i) => {
     const [x, y, w, h] = Lo.gate(i), grp = el("g", {});
     const r = el("rect", {x, y, width:w, height:h, rx:8, fill:card, stroke:line, "stroke-width":1.2, class:"g-chip"}, grp);
     let t, st;
     if (Lo.wide) {
-      el("text", {x:x+w/2, y:y+21, "text-anchor":"middle", fill:mute, "font-size":10, "font-family":css("--mono")}, grp, String(i+1).padStart(2, "0"));
+      el("text", {x:x+w/2, y:y+21, "text-anchor":"middle", fill:mute, "font-size":10, "font-family":css("--sans")}, grp, String(i+1).padStart(2, "0"));
       t = el("text", {x:x+w/2, y:y+39, "text-anchor":"middle", fill:fg, "font-size":9.5, "font-weight":600}, grp, SHORT[g]);
-      st = el("text", {x:x+w/2, y:y+55, "text-anchor":"middle", fill:mute, "font-size":9.5, "font-family":css("--mono")}, grp, "");
+      st = el("text", {x:x+w/2, y:y+55, "text-anchor":"middle", fill:mute, "font-size":9.5, "font-family":css("--sans")}, grp, "");
     } else {
-      el("text", {x:x+10, y:y+h/2+4, fill:mute, "font-size":10, "font-family":css("--mono")}, grp, String(i+1).padStart(2, "0"));
+      el("text", {x:x+10, y:y+h/2+4, fill:mute, "font-size":10, "font-family":css("--sans")}, grp, String(i+1).padStart(2, "0"));
       t = el("text", {x:x+34, y:y+h/2+4, fill:fg, "font-size":12, "font-weight":600}, grp, SHORT[g]);
-      st = el("text", {x:x+w-10, y:y+h/2+4, "text-anchor":"end", fill:mute, "font-size":10.5, "font-family":css("--mono")}, grp, "");
+      st = el("text", {x:x+w-10, y:y+h/2+4, "text-anchor":"end", fill:mute, "font-size":10.5, "font-family":css("--sans")}, grp, "");
     }
     return {r, t, st};
   });
@@ -407,7 +407,7 @@ function draw() {
     bad: node(Lo.bad, "Wrong place", ""), human: node(Lo.human, Lo.wide ? "A person decides" : "Person", Lo.wide ? "PAUSE · nothing sent" : "PAUSE")};
   v.stop = el("g", {opacity:0});
   el("circle", {cx:0, cy:0, r:16, fill:css("--s-stop")}, v.stop);
-  el("text", {x:0, y:4.5, "text-anchor":"middle", fill:"#2A0508", "font-size":10.5, "font-weight":700, "font-family":css("--mono")}, v.stop, "STOP");
+  el("text", {x:0, y:4.5, "text-anchor":"middle", fill:css("--bg"), "font-size":10.5, "font-weight":700, "font-family":css("--sans")}, v.stop, "STOP");
   v.dot = el("circle", {cx:Lo.start[0], cy:Lo.start[1], r:8, fill:css("--s-acc"), opacity:0});
   V = v;
 }
@@ -532,6 +532,7 @@ $("run").onclick = go;
 function renderAll() { renderConnect(); renderBind(); refreshMeter(); resetView(); }
 const redraw = () => { if (running) return; draw(); resetView(); };
 narrowQ.addEventListener("change", redraw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 draw(); renderAll();
 })();
 </script>

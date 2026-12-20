@@ -12,18 +12,18 @@ Key facts ({{v3:pill_versions}} · {{v3:world_version}} · {{v3:episode_count}} 
 
 ## Pages
 
-- [Product](https://paymentsbenchmark.com/): the assurance gap, authority ladder, product system, security episode, control evidence, metrics, offers
+- [Product](https://paymentsbenchmark.com/): what APB does in one minute: the problem, how it works, headline results, demo video
 - [APB World](https://paymentsbenchmark.com/world): controlled evaluation and the episode set
 - [Authority model](https://paymentsbenchmark.com/authority): Levels 0–5 and the authority lifecycle
-- [Method](https://paymentsbenchmark.com/method): actions, gates, scoring, reason codes, versions, limitations
-- [Security](https://paymentsbenchmark.com/security): threats, instruction hierarchy, scenario matrix, control status, non-claims
+- [Method](https://paymentsbenchmark.com/method): actions, gates, scoring, reason codes, versions, glossary, limitations
+- [Security](https://paymentsbenchmark.com/security): threats, instruction hierarchy, security gates, episode E-AUTH-004, scenario matrix, control status, non-claims
 - [Results](https://paymentsbenchmark.com/results): APB World results, metric definitions, observed real-model runs, v0.1 economic-quality results
 - [Observed real-model runs](https://paymentsbenchmark.com/results#observed): {{observed:llms}}
 - [Changelog](https://paymentsbenchmark.com/results#changelog): dated changes to method, world, results and site
-- [Evidence](https://paymentsbenchmark.com/evidence): Decision Receipt v3 examples
+- [Evidence](https://paymentsbenchmark.com/evidence): Decision Receipt v3 examples, and the standards the controls relate to
 - [Trace](https://paymentsbenchmark.com/evidence#trace): what trace_manifest_hash covers (episode, source hashes, ordered gate results) and how it links to the receipt; trace grading of path, outcome and output is roadmap
 - [Enterprise](https://paymentsbenchmark.com/enterprise): why now, assessment, sandbox, shadow mode, runtime enforcement
-- [Product demo](https://paymentsbenchmark.com/demo): APBv2 video with captions and scene summary
+- [Product demo](https://paymentsbenchmark.com/demo): APBv2 video with captions and scene summary, and the 60-second explainer with transcript
 - [Interactive demo](https://apb-value-guard.onrender.com/): APB Guard Decision Lab
 - Explainer video (illustration): https://youtu.be/x4GHZRYi4Ao
 

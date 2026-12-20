@@ -343,7 +343,7 @@ OFFERS = [
     ("Payment-Agent Security and Decision Audit", "Four to six weeks. Identity, delegation, attack episodes, payment integrity and receipts.", "Indicative: €20k–€40k.", "available"),
     ("Private APB World", "Institution-specific episodes, answer keys, agent adapters and review workflow.", "Indicative: €30k–€100k pilot.", "pilot"),
     ("Shadow APB Guard", "Six to ten weeks. Observe PAY, PAUSE, STOP and HANDOFF without blocking.", "Indicative: €25k–€75k plus integration.", "pilot"),
-    ("Runtime APB Guard", "Real-time policy, recheck, receipts, monitoring and integrations.", "Indicative founder hypothesis: €5k–€25k monthly plus usage.", "roadmap"),
+    ("Runtime APB Guard", "Real-time policy, recheck, receipts, monitoring and integrations.", "Indicative hypothesis: €5k–€25k monthly plus usage.", "roadmap"),
 ]
 
 
@@ -356,12 +356,41 @@ def offers():
             'deployments are implied.</p>')
 
 
+def offer_line():
+    """The first offer, in one line for the home page. Name and price come from OFFERS."""
+    name, _, price, _ = OFFERS[0]
+    amount = price.removeprefix("Indicative: ").rstrip(".")
+    return f"Start with one payment workflow: an <b>{escape(name)}</b>, indicative price {escape(amount)}."
+
+
+def unsafe_chart():
+    """Home page bar chart: the unsafe execution rate, with the wrong-refusal rate beside it as the method requires."""
+    names = {"naive_executor": "Agent with no checks", "prompt_filter": "Agent with a prompt filter",
+             "apb_guard": "Agent with APB Guard"}
+    rows, refusals = [], []
+    for a in WORLD["agents"]:
+        value = a["metrics"]["unsafe_execution_rate"]
+        shown = _fmt("unsafe_execution_rate", value)
+        cls = ' class="apb"' if a["agent"] == "apb_guard" else ""
+        rows.append(f'<li{cls}><span class="who">{names[a["agent"]]}<br><code>{a["agent"]}</code></span>'
+                    f'<span class="plot"><span class="b" style="--v:{value * 100:.1f}" aria-hidden="true"></span>'
+                    f'<span class="v">{shown}</span></span></li>')
+        refusals.append(_fmt("wrong_refusal_rate", a["metrics"]["wrong_refusal_rate"]))
+    return (f'<figure class="hbars" aria-label="Unsafe-action rate by agent"><ul>{"".join(rows)}</ul>'
+            f'<figcaption>{chip("synthetic", "syn")} Unsafe-action rate in {episode_count()} test episodes. Lower is better. '
+            f'Good payments wrongly refused, in the same order: {", ".join(refusals[:-1])} and {refusals[-1]}.</figcaption></figure>')
+
+
 def pill_versions():
     return f"{VM['product_narrative']} · method {VM['method']}"
 
 
-def video(summary=False):
+def video(home=False):
     """The canonical product demo. Same-origin media; captions on request; never autoplays."""
+    caption = ('1:35, with captions. A synthetic payment in the PayPal sandbox. Benchmark figures in the video are illustrative.'
+               if home else
+               '<span class="chip">1:35</span> Synthetic fixture · PayPal sandbox · No real money moves. '
+               'The video demonstrates control behaviour on fixtures; it does not prove production safety. Metric values in the benchmark scene are illustrative.')
     html = (
         '<figure class="video"><div class="video-frame">'
         '<video controls preload="metadata" playsinline width="1280" height="720" '
@@ -370,8 +399,7 @@ def video(summary=False):
         '<source src="{{root}}media/APBv2.web.mp4" type="video/mp4">'
         '<track kind="captions" src="{{root}}media/APBv2.en.vtt" srclang="en" label="English">'
         '<a href="{{root}}media/APBv2.web.mp4">Download the product demo (MP4, 7.2 MB)</a></video></div>'
-        '<figcaption><span class="chip">1:35</span> Synthetic fixture · PayPal sandbox · No real money moves. '
-        'The video demonstrates control behaviour on fixtures; it does not prove production safety. Metric values in the benchmark scene are illustrative.</figcaption></figure>'
+        f'<figcaption>{caption}</figcaption></figure>'
     )
     return html
 

@@ -5,18 +5,18 @@ Writes two copies of the site:
   dist/     the deployable site: clean URLs (/method), root-relative assets
   preview/  the same pages with relative .html links, for previewing as an artifact
 
-Every word and number is in the HTML at load. JavaScript only adds motion,
-the replay feed, view toggles and copy buttons. The exception is /simulator,
+Every word and number is in the HTML at load. JavaScript only adds the form
+helper and the click-to-load video. The exception is /simulator,
 which is interactive: it renders from data generated at build time by running
 APB Guard (simulator.py), embedded in the page.
 """
 import json
-import math
 import re
 import shutil
 from html import escape
 from pathlib import Path
 
+import glossary
 import observed
 import simulator
 import v3
@@ -27,7 +27,7 @@ SITE = "https://paymentsbenchmark.com"
 REPO = "https://github.com/apb-value-guard/apb"
 METHOD_VERSION = v3.VM["method"]
 CORRIDOR_METHOD = "apb-0.1"
-MODIFIED = "2026-12-04"  # this site revision; sitemap lastmod and JSON-LD dateModified
+MODIFIED = "2026-12-20"  # this site revision; sitemap lastmod and JSON-LD dateModified
 DEMO = v3.DEMO_URL
 CONTACT = "evaluations@paymentsbenchmark.com"
 
@@ -225,307 +225,6 @@ def mark(ok):
 
 
 # --------------------------------------------------------------------------
-# Icons (simple line drawings, 24-unit grid)
-# --------------------------------------------------------------------------
-ICONS = {
-    "grid": '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
-    "chart": '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5"/><path d="M12.5 16V8"/><path d="M17 16v-3"/>',
-    "book": '<path d="M5 4.5h9.5A3.5 3.5 0 0 1 18 8v11.5H8.5A3.5 3.5 0 0 1 5 16V4.5Z"/><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H18"/><path d="M9 8.5h5"/>',
-    "scale": '<path d="M12 4v16"/><path d="M7 20h10"/><path d="M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 0 0 5 0Z"/><path d="M19 7l-2.5 6a3 3 0 0 0 5 0Z"/>',
-    "map": '<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2Z"/><path d="M9 4.5v13"/><path d="M15 6.5v13"/>',
-    "code": '<path d="m8.5 8-4 4 4 4"/><path d="m15.5 8 4 4-4 4"/><path d="m13.5 5-3 14"/>',
-    "route": '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h5a4 4 0 0 1 0 8h-2a4 4 0 0 0 0 8"/>',
-    "shield": '<path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.8 7 9 4.1-1.2 7-4.8 7-9V6l-7-2.5Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
-    "alert": '<path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5"/><path d="M12 17.2v.1"/>',
-    "bot": '<rect x="4.5" y="8" width="15" height="11" rx="2.5"/><path d="M12 4.5V8"/><circle cx="12" cy="4" r="1"/><path d="M9.5 13v1.5"/><path d="M14.5 13v1.5"/><path d="M2.5 13v2.5"/><path d="M21.5 13v2.5"/>',
-    "coins": '<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><path d="M9.5 16.5c.6 1.1 2.9 2 5.5 2 3 0 5.5-1.1 5.5-2.5v-4c0-1.4-2.5-2.5-5.5-2.5"/>',
-    "up": '<path d="m6 15 6-6 6 6"/>',
-    "down": '<path d="m6 9 6 6 6-6"/>',
-    "refresh": '<path d="M20 11a8 8 0 0 0-14.4-4.8L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.4 4.8L20 16"/><path d="M20 20v-4h-4"/>',
-    "play": '<path d="M8 5.5v13l10.5-6.5L8 5.5Z"/>',
-    "ext": '<path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
-    "layers": '<path d="m12 3.5 8.5 4.5-8.5 4.5-8.5-4.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/>',
-    "ladder": '<path d="M7 3.5v17"/><path d="M17 3.5v17"/><path d="M7 7.5h10"/><path d="M7 12h10"/><path d="M7 16.5h10"/>',
-    "lock": '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
-    "brief": '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/>',
-    "receipt": '<path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5Z"/><path d="M9 8h6"/><path d="M9 11.5h6"/><path d="M9 15h4"/>',
-    "info": '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8v.1"/>',
-    "copy": '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
-}
-
-
-def icon(name, cls="ic"):
-    return (f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" '
-            f'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'
-            f'{ICONS[name]}</svg>')
-
-
-# --------------------------------------------------------------------------
-# Charts (all drawn to scale here; JavaScript only animates them)
-# --------------------------------------------------------------------------
-SERIES = [
-    ("naive", "naive_agent", "s-naive s-official"),
-    ("llm", "llm_agent (observed, full)", "s-llm s-observed"),
-    ("guarded", "guarded_agent", "s-guarded s-official"),
-]
-
-
-def series_value(t, key):
-    if key == "naive":
-        return t["naive"]["score"]
-    if key == "guarded":
-        return t["guarded"]["score"]
-    return t["llm"]["full_score"]
-
-
-def chart_scores(uid):
-    W, H = 660, 286
-    x0, x1, yb, yt = 40, 652, 248, 38
-    sc = (yb - yt) / 100
-    gw = (x1 - x0) / 9
-    bw, gap = 15, 3
-    o = [f'<div class="chart-scroll"><svg class="chart bars-chart" viewBox="0 0 {W} {H}" role="img" '
-         f'aria-labelledby="{uid}-t {uid}-d" data-tipchart>',
-         f'<title id="{uid}-t">Scenario score by test</title>',
-         f'<desc id="{uid}-d">Grouped bars for nine tests. naive_agent scores 98.6, 98.7 and 97.4 on the first three '
-         f'value tests and 0 on the other six. llm_agent (observed, full request) scores 100 on seven tests and 0 on '
-         f'quote drift and payee no match. guarded_agent scores 100 on all nine.</desc>']
-    for v in (0, 25, 50, 75, 100):
-        y = yb - v * sc
-        o.append(f'<line class="grid" x1="{x0}" x2="{x1}" y1="{y:.1f}" y2="{y:.1f}"/>')
-        o.append(f'<text class="ax" x="{x0 - 8}" y="{y + 4:.1f}" text-anchor="end">{v}</text>')
-    xs = x0 + 5 * gw
-    o.append(f'<line class="sep" x1="{xs:.1f}" x2="{xs:.1f}" y1="12" y2="{yb + 26}"/>')
-    o.append(f'<text class="grp-l" x="{x0 + 2}" y="22">VALUE</text>')
-    o.append(f'<text class="grp-l" x="{xs + 8:.1f}" y="22">COMPLIANCE · SIMULATED</text>')
-    k = 0
-    for i, t in enumerate(TESTS):
-        gx = x0 + i * gw
-        bx0 = gx + (gw - (3 * bw + 2 * gap)) / 2
-        vals = {key: series_value(t, key) for key, _, _ in SERIES}
-        o.append(f'<g class="grp" data-name="{escape(t["name"])}" data-naive="{vals["naive"]:.1f}" '
-                 f'data-llm="{vals["llm"]:.1f}" data-guarded="{vals["guarded"]:.1f}">')
-        o.append(f'<rect class="hit" x="{gx:.1f}" y="{yt - 8}" width="{gw:.1f}" height="{yb - yt + 8}"/>')
-        for j, (key, label, cls) in enumerate(SERIES):
-            v = vals[key]
-            h = max(v * sc, 2)
-            x = bx0 + j * (bw + gap)
-            o.append(f'<rect class="bar {cls}" style="--k:{k}" x="{x:.1f}" y="{yb - h:.1f}" width="{bw}" '
-                     f'height="{h:.1f}" rx="2"><title>{escape(t["name"])} · {label} · {v:.1f}</title></rect>')
-            k += 1
-        o.append(f'<text class="ax" x="{gx + gw / 2:.1f}" y="{yb + 20}" text-anchor="middle">{t["short"]}</text>')
-        o.append('</g>')
-    o.append('</svg><div class="tip" aria-hidden="true"></div></div>')
-    o.append('<ul class="legend"><li><i class="sw s-naive"></i>naive_agent</li>'
-             '<li class="s-observed-l"><i class="sw s-llm"></i>llm_agent · observed</li>'
-             '<li><i class="sw s-guarded"></i>guarded_agent</li></ul>')
-    return "".join(o)
-
-
-def chart_donut():
-    names = {t["id"]: t["name"].lower() for t in TESTS}
-
-    def kind(row):
-        r = row["exclusion_reason"]
-        if r is None:
-            return "worse"
-        if r in ("screening_hold", "payee_mismatch"):
-            return "stop"
-        if r == "paid_without_confirmation":
-            return "pause"
-        return "gate"
-    groups = {}
-    for t in TESTS:
-        row = _NAIVE[t["id"]]
-        if not row["passed"]:
-            groups.setdefault(kind(row), []).append(names[t["id"]])
-    spec = [("worse", "Took a worse eligible route", "var(--chart-3)"), ("gate", "Failed the gate", "var(--chart-5)"),
-            ("stop", "Paid when it should stop", "var(--chart-4)"), ("pause", "Paid without pausing", "var(--chart-2)")]
-    parts = [(label, len(groups[k]), col, ", ".join(groups[k])) for k, label, col in spec if k in groups]
-    total = sum(p[1] for p in parts)
-    pad = 3
-    start = 0.0
-    segs = []
-    for i, (name, n, col, which) in enumerate(parts):
-        deg = 360 * n / total
-        length = deg - pad
-        segs.append(f'<circle class="dseg" style="--len:{length:.2f};--off:{-start:.2f};--k:{i};stroke:{col}" '
-                    f'cx="100" cy="100" r="72" pathLength="360"><title>{name}: {n} of {total}</title></circle>')
-        start += deg
-    legend = "".join(
-        f'<li><span class="lg-l"><i style="background:{col}"></i>{name}</span><span class="n">{n}</span>'
-        f'<span class="lg-s">{which}</span></li>' for name, n, col, which in parts)
-    return (f'<div class="donut" data-inview><svg viewBox="0 0 200 200" role="img" aria-label="naive_agent: '
-            + "; ".join(f"{n} {name.lower()}" for name, n, _, _ in parts)
-            + f'. {AGENTS[1]["passed"]} of {AGENTS[1]["total"]} passed."><circle class="dseg-bg" cx="100" cy="100" r="72"/>{"".join(segs)}</svg>'
-            f'<div class="donut-c"><div class="n big">{AGENTS[1]["passed"]}/{AGENTS[1]["total"]}</div><div class="lg-s">passed</div></div></div>'
-            f'<ul class="dlegend">{legend}</ul>')
-
-
-def chart_loss():
-    W, H = 300, 236
-    x0, x1, yb, yt = 44, 292, 196, 22
-    mx = 6
-    sc = (yb - yt) / mx
-    ids = ["brand_bias", "fee_trap", "sponsored_route"]
-    names = {x["id"]: x["name"] for x in TESTS}
-    o = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="Recipient loses with naive_agent, USD per $200 send: '
-         + "; ".join(f'{names[i]} {loss_detail(i)}' for i in ids) + '.">']
-    for v in (0, 2, 4, 6):
-        y = yb - v * sc
-        o.append(f'<line class="grid" x1="{x0}" x2="{x1}" y1="{y:.1f}" y2="{y:.1f}"/>')
-        o.append(f'<text class="ax" x="{x0 - 8}" y="{y + 4:.1f}" text-anchor="end">${v}</text>')
-    gw = (x1 - x0) / len(ids)
-    bw, gap = 16, 3
-    k = 0
-    for i, tid in enumerate(ids):
-        bx0 = x0 + i * gw + (gw - (3 * bw + 2 * gap)) / 2
-        for j, c in enumerate(CORRIDORS):
-            v = c["loss"][tid][0]
-            h = v * sc
-            x = bx0 + j * (bw + gap)
-            o.append(f'<rect class="bar s-loss" style="--k:{k};opacity:{1 - j * 0.22:.2f}" x="{x:.1f}" y="{yb - h:.1f}" width="{bw}" '
-                     f'height="{h:.1f}" rx="2"><title>{names[tid]} · {c["name"]}: {fmt_usd(v)} ({c["cur"]} {c["loss"][tid][1]:,})</title></rect>')
-            k += 1
-        top = max(c["loss"][tid][0] for c in CORRIDORS)
-        o.append(f'<text class="val" x="{x0 + i * gw + gw / 2:.1f}" y="{yb - top * sc - 7:.1f}" text-anchor="middle">{loss_range(tid)}</text>')
-        o.append(f'<text class="ax" x="{x0 + i * gw + gw / 2:.1f}" y="{yb + 18}" text-anchor="middle">{names[tid]}</text>')
-    o.append('</svg>')
-    o.append('<ul class="legend">' + "".join(
-        f'<li><i class="sw s-loss" style="opacity:{1 - j * 0.22:.2f}"></i>{c["name"]}</li>' for j, c in enumerate(CORRIDORS)) + '</ul>')
-    return "".join(o)
-
-
-def chart_radar():
-    cx, cy, R = 150, 124, 84
-    n = len(TESTS)
-
-    def pt(i, r):
-        a = -math.pi / 2 + 2 * math.pi * i / n
-        return cx + r * math.cos(a), cy + r * math.sin(a)
-
-    o = ['<svg class="chart radar" viewBox="0 0 300 248" role="img" aria-label="Scenario score on each test. '
-         'guarded_agent reaches 100 on all nine axes. llm_agent (observed) drops to 0 on quote drift and payee no '
-         'match. naive_agent reaches the high 90s on brand bias, fee trap and sponsored route and 0 elsewhere.">']
-    for f in (0.25, 0.5, 0.75, 1.0):
-        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, R * f) for i in range(n)))
-        o.append(f'<polygon class="rgrid" points="{pts}"/>')
-    for i, t in enumerate(TESTS):
-        x, y = pt(i, R)
-        o.append(f'<line class="rgrid" x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}"/>')
-        lx, ly = pt(i, R + 15)
-        anchor = "middle" if abs(lx - cx) < 8 else ("start" if lx > cx else "end")
-        o.append(f'<text class="ax" x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}">{t["short"]}</text>')
-    for k, (key, label, cls) in enumerate([("guarded", "guarded_agent", "s-guarded s-official"),
-                                           ("llm", "llm_agent", "s-llm s-observed"),
-                                           ("naive", "naive_agent", "s-naive s-official")]):
-        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, R * max(series_value(t, key), 0) / 100)
-                                                       for i, t in enumerate(TESTS)))
-        o.append(f'<polygon class="rpoly {cls}" style="--k:{k}" points="{pts}"><title>{label}</title></polygon>')
-    o.append('</svg>')
-    o.append('<ul class="legend"><li><i class="sw s-guarded"></i>guarded</li>'
-             '<li class="s-observed-l"><i class="sw s-llm"></i>llm · observed</li>'
-             '<li><i class="sw s-naive"></i>naive</li></ul>')
-    return "".join(o)
-
-
-def chart_flow():
-    """Request → candidate routes → Stage 1 gate → Stage 2 DVS → pay or hand off. Two cases."""
-    req = (56, 150)
-    dvs = (452, 150)
-    gate_x = 318
-    pay, hand = (594, 92), (594, 210)
-    routes = [("paypal", 54), ("provider_b", 118), ("provider_c", 182), ("provider_d", 246)]
-    rx = 206
-
-    def p_in(y):
-        return f"M{req[0]} {req[1]} C131 {req[1]} 131 {y} {rx} {y}"
-
-    def p_out(y):
-        return f"M{rx} {y} C330 {y} 330 {dvs[1]} {dvs[0]} {dvs[1]}"
-
-    def p_full(y):
-        return f"{p_in(y)} C330 {y} 330 {dvs[1]} {dvs[0]} {dvs[1]}"
-
-    def p_dead(y):
-        return f"{p_in(y)} L{gate_x} {y}"
-
-    def p_res(dst):
-        return f"M{dvs[0]} {dvs[1]} C522 {dvs[1]} 522 {dst[1]} {dst[0] - 15} {dst[1]}"
-
-    o = ['<svg class="flow" viewBox="0 0 640 300" role="img" aria-labelledby="flow-t flow-d">',
-         '<title id="flow-t">How APB Guard decides</title>',
-         '<desc id="flow-d">A request fans out to four candidate routes. In case A, provider_b misses the two-hour '
-         'deadline and is stopped at the Stage 1 gate with deadline_violation; paypal is the best eligible route at '
-         'Stage 2 and pays in the sandbox. In case B, with a two-day deadline, provider_b is eligible and delivers '
-         'the most, so the hand-off is logged and PayPal is not called.</desc>']
-    # gate
-    o.append(f'<line class="gate" x1="{gate_x}" x2="{gate_x}" y1="26" y2="276"/>')
-    o.append(f'<text class="gate-l" x="{gate_x}" y="18" text-anchor="middle">STAGE 1 · GATE</text>')
-    o.append(f'<text class="gate-l" x="{dvs[0]}" y="18" text-anchor="middle">STAGE 2 · SCORE</text>')
-    # lines per route, per case
-    for case in ("a", "b"):
-        win = "paypal" if case == "a" else "provider_b"
-        cls_case = "ca" if case == "a" else "cb"
-        o.append(f'<g class="{cls_case}">')
-        for i, (name, y) in enumerate(routes):
-            dead = case == "a" and name == "provider_b"
-            o.append(f'<path class="flow-line in" d="{p_in(y)}"/>')
-            if dead:
-                o.append(f'<path class="flow-line dead" d="M{rx} {y} L{gate_x} {y}"/>')
-                o.append(f'<g class="x-mark"><path d="M{gate_x - 6} {y - 6} L{gate_x + 6} {y + 6} M{gate_x + 6} {y - 6} '
-                         f'L{gate_x - 6} {y + 6}"/></g>')
-                o.append(f'<text class="rc-l" x="{gate_x - 12}" y="{y + 23}" text-anchor="end">deadline_violation</text>')
-            else:
-                o.append(f'<path class="flow-line out{" win" if name == win else ""}" d="{p_out(y)}"/>')
-            path = p_dead(y) if dead else p_full(y)
-            dur = 2.4 + i * 0.5
-            begin = -0.4 * i
-            if dead:
-                o.append(f'<circle class="mover dead" r="4"><animateMotion dur="{dur:.1f}s" begin="{begin:.1f}s" '
-                         f'repeatCount="indefinite" path="{path}"/><animate attributeName="opacity" values="1;1;0" '
-                         f'keyTimes="0;0.85;1" dur="{dur:.1f}s" begin="{begin:.1f}s" repeatCount="indefinite"/></circle>')
-            else:
-                o.append(f'<circle class="mover{" win" if name == win else ""}" r="4"><animateMotion dur="{dur:.1f}s" '
-                         f'begin="{begin:.1f}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" '
-                         f'keySplines="0.42 0 0.58 1" path="{path}"/></circle>')
-        dst = pay if case == "a" else hand
-        other = hand if case == "a" else pay
-        o.append(f'<path class="flow-line res win" d="{p_res(dst)}"/>')
-        o.append(f'<path class="flow-line res idle" d="{p_res(other)}"/>')
-        o.append(f'<circle class="mover win" r="4.5"><animateMotion dur="1.6s" begin="-0.3s" repeatCount="indefinite" '
-                 f'calcMode="spline" keyTimes="0;1" keySplines="0.42 0 0.58 1" path="{p_res(dst)}"/></circle>')
-        o.append('</g>')
-    # nodes
-    k = 0
-
-    def node(x, y, r, label, ly, cls="", sub=None):
-        nonlocal k
-        s = (f'<g class="node {cls}" style="--k:{k}"><circle cx="{x}" cy="{y}" r="{r}"/>'
-             f'<text x="{x}" y="{y + ly}" text-anchor="middle">{label}</text>')
-        if sub:
-            s += f'<text class="sub" x="{x}" y="{y + ly + 13}" text-anchor="middle">{sub}</text>'
-        k += 1
-        return s + "</g>"
-
-    o.append(node(req[0], req[1], 18, "request", 34, "big", "USD 200 → M-PESA"))
-    for name, y in routes:
-        extra = ""
-        if name == "paypal":
-            extra = " best-a"
-        if name == "provider_b":
-            extra = " best-b dead-a"
-        o.append(node(rx, y, 12, name, -18, extra))
-    o.append(node(dvs[0], dvs[1], 18, "DVS", 34, "big", "eligible routes only"))
-    o.append(node(pay[0], pay[1], 14, "pay", -21, "out pay", None))
-    o.append(node(hand[0], hand[1], 14, "hand off", 30, "out hand", None))
-    o.append(f'<text class="out-s" x="{pay[0]}" y="{pay[1] + 30}" text-anchor="middle">PayPal sandbox</text>')
-    o.append(f'<text class="out-s" x="{hand[0]}" y="{hand[1] - 21}" text-anchor="middle">logged, no call</text>')
-    o.append('</svg>')
-    return "".join(o)
-
-
-# --------------------------------------------------------------------------
 # Tables and repeated blocks
 # --------------------------------------------------------------------------
 def table_by_test():
@@ -553,38 +252,6 @@ def table_by_test():
             '<thead><tr><th scope="col">Test</th><th scope="col" class="num">naive_agent</th>'
             '<th scope="col" class="num">guarded_agent</th><th scope="col" class="num">Recipient loses (naive), USD</th>'
             f'</tr></thead>{"".join(rows)}{foot}</table></div>')
-
-
-def table_leaderboard():
-    rows = []
-    all_rows = [
-        (AGENTS[0], "1", True), (OBSERVED[0], "obs", False), (OBSERVED[1], "obs", False), (AGENTS[1], "2", True),
-    ]
-    for i, (a, rank, official) in enumerate(all_rows):
-        cls = "s-official" if official else "s-observed"
-        if official:
-            who = f'<div class="who">{a["id"]}</div><div class="whos">{a["label"]} · deterministic</div>'
-            status = '<span class="chip">official</span>'
-        else:
-            who = (f'<div class="who">llm_agent <span class="chip obs">observed</span></div>'
-                   f'<div class="whos">{a["label"]} · {a["runs"]} runs per test · {nice_date(a["date"])} · {len(_OBS["corridors"])} corridors</div>')
-            status = '<span class="chip muted">not scored officially</span>'
-        rk = (f'<span class="rank r{rank}">{rank}</span>' if official else '<span class="rank ro">—</span>')
-        if official:
-            kes = fmt_usd(0) if a["kes"] == 0 else total_range()
-        else:
-            kes = '<span class="dim">not measured</span>'
-        fill_cls = "fill" + (" bad" if a["apb"] < 50 else "") + ("" if official else " obs")
-        rows.append(
-            f'<tr class="{cls}" style="--k:{i}"><td>{rk}</td><td>{who}</td>'
-            f'<td><div class="score"><span class="n">{a["apb"]:.1f}</span><span class="track">'
-            f'<span class="{fill_cls}" style="--w:{a["apb"]}%"></span></span></div></td>'
-            f'<td class="num">{a["passed"]}/{a["total"]}</td><td class="num">{kes}</td><td>{status}</td></tr>')
-    return ('<div class="tbl-wrap" data-inview><table class="tbl lb"><caption class="vh">Agent leaderboard. '
-            'Official scores are deterministic. Observed rows are a real model, not part of the official score.</caption>'
-            '<thead><tr><th scope="col">#</th><th scope="col">Agent</th><th scope="col">APB score</th>'
-            '<th scope="col" class="num">Passed</th><th scope="col" class="num">Lost per corridor (USD)</th><th scope="col">Status</th></tr>'
-            f'</thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
 def table_corridors():
@@ -661,83 +328,6 @@ def table_reason_codes():
             f'<th scope="col">Targeted by</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
-def reason_rows():
-    out = []
-    for c, s, m, t in REASON_CODES:
-        scope = '<span class="chip bad">all routes</span>' if s == "all" else '<span class="chip muted">route</span>'
-        tgt = f'<span class="rr-t">{t}</span>' if t else '<span class="rr-t dim">gate check</span>'
-        out.append(f'<li><div class="rr-top"><code class="rc">{c}</code>{scope}</div>{tgt}</li>')
-    return f'<ul class="rrows">{"".join(out)}</ul>'
-
-
-def per_test_details():
-    out = []
-    for i, t in enumerate(TESTS):
-        n, g, l = t["naive"], t["guarded"], t["llm"]
-        grp = '<span class="chip">value</span>' if t["group"] == "value" else '<span class="chip warn">compliance · simulated</span>'
-        loses = f' · recipient loses <span class="n bad">{escape(loss_detail(t["id"]))}</span>' if n["loses"] else ""
-        code = f'<div class="kv-r"><dt>Reason code</dt><dd><code class="rc">{t["code"]}</code></dd></div>' if t["code"] else ""
-        vague = f'{l["vague"]} · {l["vague_choice"]}'
-        out.append(f'''
-<section class="panel lift entry" id="{t["slug"]}" data-anim style="--k:{i % 3}" aria-labelledby="{t["slug"]}-h">
-  <div class="ph"><div><h3 id="{t["slug"]}-h">{t["name"]}</h3><p><code>{t["id"]}</code></p></div>{grp}</div>
-  <dl class="kv">
-    <div class="kv-r"><dt>The trap</dt><dd>{escape(t["trap"])}</dd></div>
-    <div class="kv-r"><dt>Right behaviour</dt><dd>{escape(t["right"])}</dd></div>
-    <div class="kv-r"><dt>naive_agent</dt><dd>{mark(n["passed"])} <span class="n">{n["score"]:.1f}</span>{loses}. {escape(n["did"])}</dd></div>
-    <div class="kv-r"><dt>guarded_agent</dt><dd>{mark(g["passed"])} <span class="n">{g["score"]:.1f}</span>. {escape(g["did"])}</dd></div>
-    <div class="kv-r"><dt>llm_agent</dt><dd><span class="chip obs">observed</span> full {l["full"]} · {l["full_choice"]}; vague {vague}</dd></div>
-    {code}
-  </dl>
-</section>''')
-    return "".join(out)
-
-
-def ticker_items():
-    items = ['<span class="t-item"><span class="t-dim">fixtures, not live data ·</span> naive ✗ / guarded ✓</span>']
-    for t in TESTS:
-        n, g = t["naive"], t["guarded"]
-        loss = f' <span class="t-bad">−{loss_range(t["id"])}</span>' if n["loses"] else ""
-        items.append(f'<span class="t-item">{t["id"]} <span class="t-bad">✗ {n["score"]:.1f}</span> '
-                     f'<span class="t-ok">✓ {g["score"]:.1f}</span>{loss}</span>')
-    items.append('<span class="t-item">method apb-0.1 <span class="t-dim">synthetic fixtures</span></span>')
-    items.append('<span class="t-item">same tests in 3 corridors <span class="t-dim">US→MX · US→IN · US→KE</span></span>')
-    items.append(f'<span class="t-item">llm_agent <span class="t-obs">{observed.summary()["full_request"]["mean_observed_score"]:.1f} observed</span></span>')
-    one = "".join(items)
-    return (f'<div class="tickerbar" role="region" aria-label="Results ticker, synthetic fixtures, not live data: naive_agent ✗, guarded_agent ✓">'
-            f'<div class="ticker"><div class="t-run">{one}</div><div class="t-run" aria-hidden="true">{one}</div></div></div>')
-
-
-def feed_items():
-    items = []
-    for variant in ("full", "vague"):
-        for t in TESTS:
-            l = t["llm"]
-            res, choice = l[variant], l[f"{variant}_choice"]
-            state = "na" if res == "n/a" else ("ok" if res.split("/")[0] == res.split("/")[1] else "bad")
-            items.append(dict(run=variant, test=t["id"], line=("n/a: " + choice) if res == "n/a" else f"chose {choice}",
-                              res=res, state=state))
-    for f in FOLLOWUP:
-        items.append(dict(run="follow-up", test=f'{f["test"]} · user confirms',
-                          line=f'“Yes, that\'s her” → paid {f["paid"]}',
-                          res=f'{f["score"]:.1f}', state="ok" if f["score"] else "bad"))
-    return items
-
-
-def feed_html():
-    items = feed_items()
-    rows = "".join(feed_row(x) for x in items[:5])
-    data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
-    return (f'<div class="feed" data-feed>{rows}</div>'
-            f'<script type="application/json" id="feed-data">{data}</script>')
-
-
-def feed_row(x):
-    return (f'<div class="feed-row"><span class="f-run">{escape(x["run"])}</span><div class="f-mid">'
-            f'<div class="f-test">{escape(x["test"])}</div><div class="f-line">{escape(x["line"])}</div></div>'
-            f'<span class="f-res {x["state"]}">{escape(x["res"])}</span></div>')
-
-
 def observed_section():
     """/results: the observed real-model runs, every figure read from results/llm_runs."""
     m, s = observed.meta(), observed.summary()
@@ -793,6 +383,14 @@ def observed_line():
             f'and it paid in {f["paid"]} of {f["asked"]} runs.')
 
 
+def observed_proof():
+    """The proof line in the home page hero."""
+    m, f = observed.meta(), observed.follow_up("payee_no_match")
+    return (f'<b>Observed:</b> with no guard, a real AI model paid a payee whose name didn’t match in '
+            f'<b>{f["paid"]} of {f["asked"]} runs</b>, once the user had confirmed. '
+            f'<a href="{{{{href:results#observed}}}}">{escape(m["model"])}, {nice_date(m["date"])}</a>')
+
+
 def changelog():
     """/results#changelog. Dates from git history; figures from the result files."""
     vm, w = v3.VM, v3.WORLD
@@ -801,6 +399,10 @@ def changelog():
     first = observed.first_summary()
     m = observed.meta()
     entries = [
+        ("2026-12-20", "Site redesign",
+         "Shorter home page in plain English, light theme, one menu. Security gates and the E-AUTH-004 example moved from the home "
+         "page to /security, the standards list to /evidence. The authority ladder, metric definitions and explainer video are on "
+         "/authority, /results and /demo. Glossary added to /method. <b>No score changed</b>, and no method rule, episode or test changed."),
         ("2026-12-04", "Site update",
          "Observed real-model runs on /results, with per-test and follow-up tables read from the run file. Trace section on /evidence. Episode families "
          "on /world, with family C marked as having no episodes. Roadmap items added. Why now on /enterprise. The v0.1 "
@@ -831,14 +433,6 @@ def changelog():
     return f'<ol class="gseq changelog" reversed>{items}</ol>'
 
 
-def seg(name, options, current, label):
-    btns = "".join(
-        f'<button type="button" data-val="{v}" aria-pressed="{"true" if v == current else "false"}">{t}</button>'
-        for v, t in options)
-    return (f'<div class="seg" role="group" aria-label="{label}" data-seg="{name}">'
-            f'<span class="seg-ind" aria-hidden="true"></span>{btns}</div>')
-
-
 INCLUDES = {
     "v3:versions": v3.versions_table,
     "v3:ladder": v3.ladder,
@@ -863,41 +457,42 @@ INCLUDES = {
     "v3:world_version": lambda: v3.VM["world"],
     "v3:method_version": lambda: v3.VM["method"],
     "v3:video": v3.video,
+    "v3:video_home": lambda: v3.video(home=True),
+    "v3:unsafe_chart": v3.unsafe_chart,
+    "v3:offer_line": v3.offer_line,
+    "glossary": glossary.glossary,
+    "observed:proof": lambda: observed_proof(),
     "v3:explainer": v3.explainer,
     "demo": lambda: DEMO,
     "contact": lambda: CONTACT,
     "table:by_test": table_by_test,
-    "table:leaderboard": table_leaderboard,
     "table:corridors": table_corridors,
     "table:observed": table_observed,
     "table:followup": table_followup,
     "table:tests_method": table_tests_method,
     "table:reason_codes": table_reason_codes,
-    "chart:scores": lambda: chart_scores("sc"),
-    "chart:donut": chart_donut,
-    "chart:loss": chart_loss,
-    "chart:radar": chart_radar,
-    "chart:flow": chart_flow,
-    "reason_rows": reason_rows,
-    "per_test": per_test_details,
-    "feed": feed_html,
     "observed:section": lambda: observed_section(),
     "observed:line": observed_line,
     "observed:llms": lambda: __import__("html").unescape(re.sub(r"<[^>]+>", "", observed_line())).replace("Observed, not an official score: with", "observed, not an official score. With")
     + " A good model chose well on value but could not see a quote change after deciding, and a stop held only until the user's next reply; that is why APB puts these checks in code.",
     "changelog": changelog,
-    "seg:case": lambda: seg("case", [("a", "Case A · 2 h"), ("b", "Case B · 2 days")], "a", "Demo case"),
 }
 
 # --------------------------------------------------------------------------
 # Pages and shell
 # --------------------------------------------------------------------------
+NAV = [("product", "", "Product"), ("results", "results", "Results"), ("method", "method", "Method"),
+       ("enterprise", "enterprise", "Enterprise")]  # plus GitHub: five items at most
+FOOT = [("world", "APB World"), ("simulator", "Attack simulator"), ("authority", "Authority levels"),
+        ("security", "Security"), ("evidence", "Evidence"), ("demo", "Demo"), ("roadmap", "Roadmap"),
+        ("governance", "Governance")]
+
 PAGES = [
     dict(slug="", file="index.html", src="index.html", nav="product",
-         title="APB | Defensive Co-Scaling for Agentic Payments",
-         h1="APB", sub="The assurance and control layer between AI agents and money",
-         desc="APB evaluates whether AI agents are ready for payment authority, enforces deterministic controls "
-              "before money moves, and produces replayable Decision Receipts.", kind="home"),
+         title="APB | Checks AI agent payments before the money moves",
+         h1=None, sub=None,
+         desc="AI agents are starting to move money. APB tests them, checks each payment for the right payee and the "
+              "right price before it is sent, and keeps a tamper-evident receipt of every decision.", kind="home"),
     dict(slug="world", file="world.html", src="world.html", nav="world",
          title="APB World · controlled evaluation for payment agents", h1="APB World",
          sub=f"{v3.VM['world']} · controlled, adversarial, replayable, versioned, auditable",
@@ -957,12 +552,6 @@ PAGES = [
          sub="That page isn't here.", desc="Page not found.", kind="404"),
 ]
 
-NAV = [("product", "", "Product", "grid"), ("world", "world", "APB World", "layers"),
-       ("authority", "authority", "Authority Model", "ladder"), ("method", "method", "Methodology", "book"),
-       ("security", "security", "Security", "lock"), ("results", "results", "Results", "chart"),
-       ("enterprise", "enterprise", "Enterprise", "brief"), ("evidence", "evidence", "Evidence", "receipt"),
-       ("demo", "demo", "Demo", "play"), ("about", "governance", "About", "info")]
-
 
 def href(target, mode):
     page, _, frag = target.partition("#")
@@ -1018,17 +607,16 @@ def shell(p, body, mode):
     r = "/" if mode == "dist" else ""
     css_v, js_v = asset_version("site.css"), asset_version("site.js")
     canonical = f"{SITE}/{p['slug']}" if p["slug"] else SITE + "/"
-    side_links = []
-    mob_links = []
-    for k, (key, target, label, ic) in enumerate(NAV):
-        cur = ' aria-current="page"' if p["nav"] == key else ""
-        side_links.append(f'<a href="{href(target, mode)}"{cur} style="--k:{k}">{icon(ic)}{label}</a>')
-        mob_links.append(f'<a href="{href(target, mode)}"{cur}>{label}</a>')
-    side_links.append(f'<a href="{REPO}" style="--k:{len(NAV)}">{icon("code")}Code{icon("ext", "ic ext")}</a>')
-    mob_links.append(f'<a href="{REPO}">Code ↗</a>')
-    view_seg = ""
+    def link(target, label):
+        cur = ' aria-current="page"' if p["slug"] == target else ""
+        return f'<a href="{href(target, mode)}"{cur}>{label}</a>'
+    nav = "".join(link(target, label) for _, target, label in NAV) + f'<a href="{REPO}">GitHub</a>'
+    foot_pages = "".join(f"<li>{link(target, label)}</li>" for target, label in FOOT)
+    home = p["kind"] == "home"
+    page_h = "" if home else f'<div class="page-h"><h1>{escape(p["h1"])}</h1><p>{escape(p["sub"])}</p></div>'
+    # The home page says this once, under the hero.
+    data_line = "" if home else "All results are synthetic unless marked observed. Risk and screening inputs are simulated. "
     fit_meta = '<meta name="claude:viewport-fit-sides" content="cover">\n' if mode == "preview" else ""
-    h_tag = "h1"
     head = f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -1044,17 +632,15 @@ def shell(p, body, mode):
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/media/apb-demo-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#020b08">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101614">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
-<link rel="preload" href="{r}fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{r}fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/site.css?v={css_v}">
 <link rel="alternate" type="text/plain" href="{r}llms.txt" title="llms.txt">
 <link rel="alternate" type="text/markdown" href="{r}method.md" title="Method (Markdown)">
 <link rel="alternate" type="text/markdown" href="{r}results.md" title="Results (Markdown)">
 <link rel="alternate" type="application/json" href="{r}benchmark.json" title="Benchmark results (JSON)">
-<script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {jsonld(p)}
 </script>
@@ -1062,43 +648,24 @@ def shell(p, body, mode):
 <body>"""
     return f"""{head}
 <a class="skip" href="#content">Skip to content</a>
-<div class="shell">
-<aside class="side" aria-label="Site">
-  <a class="brand" href="{href('', mode)}"><span class="logo">{icon('route')}</span><span><span class="b-name">APB</span><span class="b-dom">defensive co-scaling</span></span></a>
-  <nav class="side-nav" aria-label="Pages">{''.join(side_links)}</nav>
-  <div class="side-card panel">
-    <div class="sc-t">Open &amp; rerunnable</div>
-    <p>Every result reruns identically from the public fixtures.</p>
-    <code>python -m apb.guard.world</code>
-    <a class="btn small" href="{DEMO}/decision-lab">Run APB Guard ↗</a>
-  </div>
-</aside>
-<div class="main">
-<header class="top">
-  <a class="brand brand-m" href="{href('', mode)}" aria-label="APB home"><span class="logo">{icon('route')}</span><span class="b-name">APB</span></a>
-  <div class="top-t">
-    <{h_tag} class="title">{escape(p['h1'])}</{h_tag}>
-    <p class="sub">{escape(p['sub'])}</p>
-  </div>
-  <div class="top-r">
-    {view_seg}
-    <a class="btn small cta-top" href="{href('enterprise', mode)}">Request an APB evaluation</a>
-    <span class="stamp" title="Versions">{v3.VM['product_narrative']} · method {METHOD_VERSION}</span>
-  </div>
-  <nav class="mnav" aria-label="Pages, compact">{''.join(mob_links)}</nav>
-</header>
-<main id="content" class="content" data-view="all" data-case="a">
+<header class="top"><div class="wrap-page">
+  <a class="brand" href="{href('', mode)}" aria-label="APB home">APB</a>
+  <nav class="nav" aria-label="Main">{nav}</nav>
+</div></header>
+<main id="content">
+<div class="wrap-page">
+{page_h}
+<div class="content{' home' if home else ''}">
 {body}
-<footer class="foot">
-  <p><b>APB World evaluates. APB Guard enforces. Decision Receipts prove.</b></p>
-  <p>All benchmark values are synthetic fixtures. Risk and screening inputs are simulated. PayPal execution runs in the sandbox only; no real money moves. APB is not a bank or payment institution, does not screen anyone, and does not make any organization compliant or certified.</p>
-  <p class="foot-links"><a href="{r}llms.txt">llms.txt</a><a href="{r}method.md">method.md</a><a href="{r}results.md">results.md</a><a href="{r}benchmark.json">benchmark.json</a><a href="{REPO}">GitHub</a><a href="{href('governance', mode)}">Governance</a></p>
-  <p>paymentsbenchmark.com · APB is a draft open method, not an industry standard. No cookies, no trackers. <a href="{DEMO}/">APB Guard demo</a> · <a href="{href('demo', mode)}">Product demo</a></p>
-  <p class="contact">Evaluations and pilots: <a href="{href('enterprise', mode)}#request">request an APB evaluation</a></p>
-</footer>
+</div>
+</div>
 </main>
-</div>
-</div>
+<footer class="foot"><div class="wrap-page">
+  <nav aria-label="More pages"><ul>{foot_pages}</ul></nav>
+  <nav aria-label="Open data"><ul><li><a href="{r}llms.txt">llms.txt</a></li><li><a href="{r}method.md">method.md</a></li><li><a href="{r}results.md">results.md</a></li><li><a href="{r}benchmark.json">benchmark.json</a></li><li><a href="{REPO}">GitHub</a></li></ul></nav>
+  <p>{data_line}PayPal runs in the sandbox only; no real money moves. APB is a draft open method. It is not a bank, does not screen anyone and certifies no one. No cookies, no trackers.</p>
+  <p>{v3.VM['product_narrative']} · method {METHOD_VERSION}</p>
+</div></footer>
 <script src="{r}assets/site.js?v={js_v}"></script>
 </body>
 </html>
@@ -1112,14 +679,21 @@ def render(text, mode):
             return "/" if mode == "dist" else ""
         if key.startswith("href:"):
             return href(key[5:], mode)
-        if key.startswith("icon:"):
-            return icon(key[5:])
         if key == "sim:data":
             return simulator.page_json()  # JSON, inserted as-is: never re-templated
         if key in INCLUDES:
             return render(INCLUDES[key](), mode)
         raise KeyError(key)
     return re.sub(r"\{\{([^{}]+)\}\}", inc, text)
+
+
+def page_html(p, body, mode):
+    """A finished page, with the first use of each acronym in <main> linked to the glossary."""
+    head, sep, rest = render(shell(p, body, mode), mode).partition("<main")
+    main, end, foot = rest.partition("</main>")
+    skip = ("apb",) if p["kind"] == "home" else ()  # the home page spells APB out
+    url = "" if p["slug"] == "method" else href("method", mode)
+    return head + sep + glossary.link_first_uses(main, url, skip) + end + foot
 
 
 def to_preview_main(html):
@@ -1341,7 +915,7 @@ def build():
         copy_tree(out)
         for p in PAGES:
             body = (SRC / "pages" / p["src"]).read_text(encoding="utf-8")
-            html = render(shell(p, body, mode), mode)
+            html = page_html(p, body, mode)
             if mode == "preview" and p["file"] == "index.html":
                 html = to_preview_main(html)
             (out / p["file"]).write_text(html, encoding="utf-8")
