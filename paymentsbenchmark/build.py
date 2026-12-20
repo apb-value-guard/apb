@@ -463,6 +463,7 @@ INCLUDES = {
     "glossary": glossary.glossary,
     "observed:proof": lambda: observed_proof(),
     "v3:explainer": v3.explainer,
+    "v3:explainer_home": lambda: v3.explainer(home=True),
     "demo": lambda: DEMO,
     "contact": lambda: CONTACT,
     "table:by_test": table_by_test,

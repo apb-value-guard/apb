@@ -419,8 +419,10 @@ EXPLAINER_TRANSCRIPT = (
 )
 
 
-def explainer():
+def explainer(home=False):
     """Click-to-load YouTube (privacy-enhanced). Nothing from YouTube loads until the visitor clicks play."""
+    transcript = ('<p class="links"><a href="{{href:demo}}#transcript">Read the transcript</a></p>' if home else
+                  f'<details class="transcript" id="transcript"><summary>Transcript</summary><p>{EXPLAINER_TRANSCRIPT}</p></details>')
     return (
         '<p class="lead">How APB Guard keeps AI agents within the limits their owner sets — told as a simple story.</p>'
         f'<div class="yt" data-yt="{EXPLAINER_ID}">'
@@ -431,5 +433,5 @@ def explainer():
         '<span class="yt-play" aria-hidden="true"></span>'
         '<span class="yt-note">Plays from YouTube<span class="yt-long"> (privacy-enhanced mode)</span> when you click</span></a></div>'
         '<p class="note">Illustration. The warning network between banks is a future vision, not a current feature.</p>'
-        f'<details class="transcript"><summary>Transcript</summary><p>{EXPLAINER_TRANSCRIPT}</p></details>'
+        + transcript
     )

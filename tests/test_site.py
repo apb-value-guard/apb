@@ -28,9 +28,14 @@ def main(html):
 
 
 def test_home_page_is_short():
-    assert main(HOME).count("<section") + 1 <= 7  # plus the footer
+    # The intro video section, directly below the hero, comes on top of the seven (footer included).
+    sections = re.findall(r"<section[^>]*>", main(HOME))
+    assert "hero" in sections[0] and "explainer" in sections[1]
+    assert len(sections) - 1 + 1 <= 7
     assert len(text(main(HOME)).split()) <= 500
-    assert HOME.count("<video") == 1 and "data-yt" not in HOME
+    assert HOME.count("<video") == 1 and HOME.count("data-yt=") == 1
+    assert "<iframe" not in HOME  # YouTube loads only after a click
+    assert 'href="/demo#transcript"' in HOME and "Meet Anna" not in HOME
 
 
 def test_main_menu_has_at_most_five_items():
