@@ -10,8 +10,8 @@ The site never restates numbers by hand. `build.py` and `v3.py` read, from the m
 - `results/world/world-0.2.0.json`: APB World results (`python -m apb.guard.world`)
 - `results/world/sample-receipts.json`: real Decision Receipts
 - `docs/METHOD.md` and `docs/METHOD_V0_1.md`: published as `/method.md` and `/method-v0.1.md`
-
-The v0.1 corridor tables on `/results` come from the data block in `build.py` (method apb-0.1).
+- `results/benchmark.json`: the v0.1 corridor tables on `/results` (method apb-0.1)
+- `results/llm_runs/`: the observed real-model runs, read by `observed.py`
 
 ## Build
 
@@ -23,10 +23,10 @@ Writes `dist/` (deployable, clean URLs) and `preview/` (relative links). Both ar
 
 ## Deploy
 
-`deploy/deploy.ps1` uploads `dist/` to the host, swaps releases atomically and rolls back on failure. See [../docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md).
+`deploy/deploy.ps1` uploads `dist/` to the host, swaps releases atomically and rolls back on failure. It is separate from `git push`, which only redeploys the APB Guard demo. Pages link CSS and JS with a content hash, so a deploy needs no cache purge. See [../docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md).
 
 ## Contact form
 
-There is no backend. The form opens the visitor's mail app addressed to `CONTACT` in `build.py`. That address needs a working mailbox before the form is promoted.
+There is no backend. The form opens the visitor's mail app addressed to `CONTACT` in `build.py`. Mail forwarding for that address is set up and tested.
 
 The site uses system fonts. The files in `src/fonts/` (SIL Open Font License) are no longer loaded; they are still published so their old URLs keep working.

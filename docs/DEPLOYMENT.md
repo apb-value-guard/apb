@@ -41,4 +41,4 @@ powershell -File paymentsbenchmark/deploy/deploy.ps1
 
 **Rollback:** on the server, point `/var/www/paymentsbenchmark/current` at the previous release directory and reload Nginx.
 
-The pilot-request form has no backend: it opens the visitor's mail client addressed to `evaluations@paymentsbenchmark.com`. That domain needs a working mailbox (for example Cloudflare Email Routing) before the form is promoted.
+The pilot-request form has no backend: it opens the visitor's mail client addressed to `evaluations@paymentsbenchmark.com`. Mail forwarding for that address is set up and tested.
