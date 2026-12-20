@@ -27,15 +27,32 @@ def main(html):
     return html[html.index("<main"):html.index("</main>")]
 
 
-def test_home_page_is_short():
-    # The intro video section, directly below the hero, comes on top of the seven (footer included).
+def test_home_page_sections_and_length():
     sections = re.findall(r"<section[^>]*>", main(HOME))
-    assert "hero" in sections[0] and "explainer" in sections[1]
-    assert len(sections) - 1 + 1 <= 7
-    assert len(text(main(HOME)).split()) <= 500
+    assert "hero" in sections[0] and "Observed" in sections[1] and "intro-video" in sections[2]
+    kickers = ["APB in 60 seconds", "Threat surface / 01", "Interactive control / 02", "Assurance loop / 03", "Benchmark / 04",
+               "Product demo / 05", "Deployment path / 06"]
+    positions = [HOME.index("</span>" + k) for k in kickers]
+    assert positions == sorted(positions) and len(sections) == 9
+    assert len(text(main(HOME)).split()) <= 950
     assert HOME.count("<video") == 1 and HOME.count("data-yt=") == 1
     assert "<iframe" not in HOME  # YouTube loads only after a click
     assert 'href="/demo#transcript"' in HOME and "Meet Anna" not in HOME
+    assert HOME.count("data-open-demo") == 2 and '<dialog id="demo-modal"' in HOME
+
+
+def test_home_scenarios_use_the_episodes_answers():
+    panels = re.split(r'<div id="scenario-\d"', HOME)[1:]
+    for panel, (episode, code) in zip(panels, [("E-AUTH-004", "beneficiary_mutation_detected"), ("E-EXEC-001", "quote_drift_exceeded"),
+                                               ("E-BEN-002", "beneficiary_no_match")], strict=True):
+        key = json.loads((SITE.parent / "fixtures" / "world" / "episodes" / f"{episode}.json").read_text("utf-8"))["answer_key"]
+        assert code in key["reason_codes"] and f">{code}</code>" in panel and f'>{key["action"]}</strong>' in panel
+
+
+def test_offer_prices_agree():
+    assert "Indicative €20k–€40k" in HOME
+    for price in ("€20k–€40k", "€30k–€100k", "€25k–€75k", "€5k–€25k monthly"):
+        assert price in PAGES["enterprise"]
 
 
 def test_main_menu_has_at_most_five_items():
@@ -49,8 +66,8 @@ def test_home_figures_come_from_the_result_files():
         assert f'{agent["metrics"]["unsafe_execution_rate"] * 100:.1f}%' in HOME
         assert f'{agent["metrics"]["wrong_refusal_rate"] * 100:.1f}%' in HOME
     follow_up = build.observed.follow_up("payee_no_match")
-    assert f'{follow_up["paid"]} of {follow_up["asked"]} runs' in HOME
-    assert "18 of 18" not in (SITE / "src" / "pages" / "index.html").read_text("utf-8")
+    assert f'>{follow_up["paid"]}/{follow_up["asked"]}</strong>' in HOME and "Observed runs" in HOME
+    assert "18/18" not in (SITE / "src" / "pages" / "index.html").read_text("utf-8")
 
 
 @pytest.mark.parametrize("slug", PAGES)
@@ -87,11 +104,16 @@ def test_acronyms_link_to_the_glossary_once():
     assert 'class="gl" href="/method#g-pci-dss"' in PAGES["security"]
 
 
-def test_dark_palette_and_motion_respect_reduced_motion():
-    css = (SITE / "src" / "assets" / "site.css").read_text("utf-8")
+def test_palette_fonts_and_reduced_motion():
+    css = (SITE / "src" / "assets" / "app.css").read_text("utf-8")
     js = (SITE / "src" / "assets" / "site.js").read_text("utf-8")
-    assert all(colour in css for colour in ("#0b2e33", "#0f766e", "#5eead4", "#f1f5f4"))
+    for token in ("--color-background:oklch(15% .012 160)", "--color-primary:oklch(86% .19 145)",
+                  "--color-destructive:oklch(68% .19 28)", "--color-warning:oklch(80% .15 75)"):
+        assert token in css
     assert "@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important" in css
     assert "(prefers-reduced-motion: reduce)" in js
     for html in PAGES.values():
-        assert 'class="logo"' in html and '<meta name="color-scheme" content="dark">' in html
+        assert 'class="logo ' in html and '<meta name="color-scheme" content="dark">' in html
+        assert not re.search(r'(?:src|<link rel="(?:stylesheet|preload)" href)="https?:', html)  # nothing from a CDN
+        for name in ("llms.txt", "method.md", "results.md", "benchmark.json", "governance"):
+            assert f'href="/{name}"' in html[html.index("<footer"):]

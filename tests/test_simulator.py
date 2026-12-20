@@ -109,9 +109,9 @@ def test_page_promises():
     assert "prefers-reduced-motion" in source
     assert "Illustrative what-if" in source
     assert "6 of 6" not in source and "18 of 18" not in source  # the figure comes from the run file, not the page
-    for page in ("index.html", "world.html"):
-        assert "{{href:simulator}}" in (SITE / "src" / "pages" / page).read_text("utf-8")
-    assert "Try the attack simulator" in (SITE / "src" / "pages" / "index.html").read_text("utf-8")
+    # every page, the home page included, links to the simulator in its footer
+    for part in ("pages/world.html", "partials/footer.html"):
+        assert "{{href:simulator}}" in (SITE / "src" / part).read_text("utf-8")
 
 
 def test_observed_figure_comes_from_the_run_file():

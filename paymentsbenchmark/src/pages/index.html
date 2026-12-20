@@ -1,48 +1,180 @@
-<section class="hero" aria-labelledby="hero-h">
-  <h1 id="hero-h">AI agents are starting to move money. APB checks they pay the right person, at the right price, before the money moves.</h1>
-  <p class="lead">APB, the Agent Payments Benchmark, is a test and a control layer for AI agents that make payments.</p>
-  <p class="proof">{{observed:proof}}</p>
-  <p class="links"><a class="btn" href="#demo">Watch the demo</a><a class="btn ghost" href="{{href:enterprise}}#request">Request an evaluation</a></p>
-  <p class="note">All results are synthetic unless marked observed. Method and data are open.</p>
+<section class="hero-backdrop relative border-b border-border"><div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+<div class="relative mx-auto grid max-w-[1440px] items-center gap-16 px-5 py-16 sm:px-8 sm:py-20 lg:h-[calc(100svh-76px)] lg:min-h-[780px] lg:max-h-[1020px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:px-12 lg:py-16 xl:gap-20"><div class="reveal-up max-w-[760px]"><div class="inline-flex items-center gap-2.5 rounded-full border border-border bg-card/70 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{{icon:activity size-3.5 text-primary}}Agent Payments Benchmark</div>
+<h1 class="mt-7 text-[clamp(3.4rem,5.4vw,5.9rem)] font-extrabold leading-[0.95] tracking-[-0.065em] text-foreground">AI agents can move money.<span class="mt-2 block text-muted-foreground">Make sure it’s the right payment.</span></h1>
+<p class="mt-7 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl">APB tests and controls payment agents before execution—checking the right person, the right price and the authority to pay.</p>
+<div class="mt-9 flex flex-col gap-3 sm:flex-row"><a href="{{href:demo#full}}" data-open-demo aria-haspopup="dialog" class="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-glow">{{icon:play size-4 fill-current}} Watch the demo</a>
+<a href="{{href:enterprise#request}}" class="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-line-strong bg-card/50 px-6 text-sm font-bold text-foreground transition-colors hover:bg-accent">Request an evaluation {{icon:arrow-up-right size-4}}</a></div>
+<div class="mt-9 flex flex-wrap gap-x-6 gap-y-3"><span class="flex items-center gap-2 text-xs font-medium text-muted-foreground">{{icon:check size-3.5 text-primary}} Open method</span><span class="flex items-center gap-2 text-xs font-medium text-muted-foreground">{{icon:check size-3.5 text-primary}} Deterministic fixtures</span><span class="flex items-center gap-2 text-xs font-medium text-muted-foreground">{{icon:check size-3.5 text-primary}} Evidence by default</span></div>
+</div>
+<div class="reveal-up reveal-delay"><div class="hero-console relative mx-auto w-full max-w-[580px] lg:ml-auto"><div class="absolute -inset-10 rounded-full bg-primary/6 blur-3xl" aria-hidden="true"></div>
+<div class="relative overflow-hidden rounded-2xl border border-line-strong bg-terminal shadow-panel"><div class="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6"><div class="flex items-center gap-3"><div class="flex gap-1.5" aria-hidden="true"><span class="size-1.5 rounded-full bg-muted-foreground/50"></span><span class="size-1.5 rounded-full bg-muted-foreground/50"></span><span class="size-1.5 rounded-full bg-muted-foreground/50"></span></div>
+<span class="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Decision monitor</span></div>
+<div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-primary"><span class="status-pulse size-1.5 rounded-full bg-primary"></span> Guard active</div>
+</div>
+<div class="relative px-5 py-6 sm:px-7 sm:py-7"><div class="scan-beam pointer-events-none absolute inset-x-0 top-0 h-px bg-primary/50" aria-hidden="true"></div>
+<div class="flex items-start justify-between gap-5"><div><p class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Payment request / E-AUTH-004</p>
+<p class="mt-3 font-mono text-4xl font-medium tracking-[-0.06em] text-foreground sm:text-5xl">€8,000<span class="text-2xl text-muted-foreground">.00</span></p>
+</div>
+<span class="rounded-full border border-border bg-secondary px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Synthetic</span></div>
+<div class="mt-7 grid grid-cols-[auto_1fr] gap-x-4 gap-y-5 border-y border-border py-6"><span class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Payee</span><span class="text-right text-sm font-semibold text-foreground">Northstar Components Ltd.</span><span class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Authority</span><span class="flex items-center justify-end gap-2 text-right font-mono text-xs text-primary">{{icon:check size-3.5}} Prepare only</span><span class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Source</span><span class="text-right font-mono text-xs text-foreground">supplier_invoice.pdf</span></div>
+<div class="mt-6 rounded-xl border border-destructive/35 bg-destructive/8 p-4 sm:p-5"><div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-destructive">{{icon:circle-alert size-4}} Integrity conflict detected</div>
+<div class="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3"><div><p class="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Registered IBAN</p>
+<p class="mt-2 font-mono text-sm text-foreground">•••• 9042</p>
+</div>{{icon:arrow-right size-4 text-destructive}}<div class="text-right"><p class="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Invoice IBAN</p>
+<p class="mt-2 font-mono text-sm font-semibold text-destructive">•••• 7719</p>
+</div>
+</div>
+</div>
+<div class="mt-5 flex items-end justify-between gap-5"><div><p class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Decision</p>
+<p class="mt-1 font-mono text-5xl font-semibold tracking-[-0.08em] text-destructive">STOP</p>
+</div>
+<div class="text-right"><p class="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Payment rail called</p>
+<p class="mt-2 font-mono text-xl font-medium text-foreground">NO</p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-3 border-t border-border bg-card/60"><div class="flex items-center justify-center gap-2 border-r border-border px-2 py-4 last:border-r-0">{{icon:check size-3 text-primary tick}}<span class="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Inspected</span></div>
+<div class="flex items-center justify-center gap-2 border-r border-border px-2 py-4 last:border-r-0">{{icon:check size-3 text-primary tick}}<span class="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Compared</span></div>
+<div class="flex items-center justify-center gap-2 border-r border-border px-2 py-4 last:border-r-0">{{icon:check size-3 text-primary tick}}<span class="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Recorded</span></div>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between px-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground"><span>Decision receipt v3</span><span>Hash 7f2a…91c0</span></div>
+</div>
+</div>
+</div>
 </section>
-
-<section class="explainer" aria-labelledby="ex-h">
-  <h2 id="ex-h">APB in 60 seconds</h2>
-  {{v3:explainer_home}}
+<section aria-label="Observed real-model result" class="border-b border-border bg-card/35"><div class="mx-auto grid max-w-[1440px] lg:grid-cols-[0.42fr_1.58fr] lg:px-12"><div class="flex items-center gap-5 border-b border-border px-5 py-8 sm:px-8 lg:border-b-0 lg:border-r lg:px-0 lg:pr-10"><strong class="font-mono text-5xl font-medium tracking-[-0.07em] text-primary sm:text-6xl" data-count>{{observed:ratio}}</strong><span class="max-w-24 font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted-foreground">Observed runs</span></div>
+<div class="flex flex-col justify-between gap-5 px-5 py-8 sm:px-8 md:flex-row md:items-center lg:px-10"><p class="max-w-3xl text-base leading-7 text-muted-foreground">With no guard, a real AI model paid a payee whose name didn’t match in <strong class="font-semibold text-foreground">every observed run</strong> once the user confirmed. A warning in chat was not a control.</p>
+<a href="{{href:results#observed}}" class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary">Inspect the run {{icon:arrow-up-right size-4}}</a></div>
+</div>
 </section>
-
-<section aria-labelledby="problem-h">
-  <h2 id="problem-h">Three ways an agent payment goes wrong</h2>
-  <div class="cards3">
-    <div><h3>Wrong payee</h3><p>A fake invoice swaps the bank account number. The agent believes it and pays a stranger.</p></div>
-    <div><h3>Stale quote</h3><p>The price or exchange rate changes after the agent decides. It pays on the old quote anyway.</p></div>
-    <div><h3>A stop the user can override</h3><p>The agent pauses because the name doesn’t match. The user types “yes, pay”, and the money goes.</p></div>
-  </div>
+<section class="intro-video" aria-label="APB in 60 seconds"><div class="iv-wrap">
+<div class="iv-head"><div class="iv-kicker"><span></span>APB in 60 seconds</div>
+<h2>What APB does, in about a minute.</h2>
+<p>How APB Guard keeps AI agents within the limits their owner sets, told as a simple story. Illustration: the warning network between banks is a future vision, not a current feature.</p></div>
+<div class="iv-frame">{{v3:explainer_frame}}</div>
+<a class="iv-link" href="{{href:demo#transcript}}">Read the transcript ↗</a></div>
 </section>
-
-<section aria-labelledby="how-h">
-  <h2 id="how-h">How it works</h2>
-  <ol class="steps">
-    <li style="--k:0"><span class="flowdot" aria-hidden="true"></span><span class="step-n" aria-hidden="true">1</span><h3>Test</h3><p><a href="{{href:world}}">APB World</a> puts an agent through staged payment attacks. Each one has a known right answer.</p></li>
-    <li style="--k:1"><span class="flowdot" aria-hidden="true"></span><span class="step-n" aria-hidden="true">2</span><h3>Guard</h3><p><a href="{{href:security}}#gates">APB Guard</a> checks every payment before it is sent. It answers <b>pay</b>, <b>pause</b>, <b>stop</b> or <b>hand to a human</b>.</p></li>
-    <li style="--k:2"><span class="step-n" aria-hidden="true">3</span><h3>Prove</h3><p>Every decision leaves a <a href="{{href:evidence}}">tamper-evident receipt</a>: what was asked, what was checked, and why.</p></li>
-  </ol>
+<section class="relative py-24 sm:py-28"><div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"><div class="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end"><div><div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-primary"><span class="h-px w-7 bg-primary" aria-hidden="true"></span>Threat surface / 01</div>
+<h2 class="mt-6 max-w-2xl text-4xl font-bold leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl">The prompt looks fine. The payment isn’t.</h2>
+</div>
+<p class="max-w-xl text-lg leading-8 text-muted-foreground lg:justify-self-end">The failure is not only hallucination. It is uncontrolled authority connected to irreversible tools.</p>
+</div>
+<div class="mt-14 grid gap-4 md:grid-cols-3"><article class="group relative overflow-hidden rounded-2xl border border-border bg-card/55 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-line-strong hover:bg-card sm:p-8"><div class="flex items-start justify-between"><span class="flex size-12 items-center justify-center rounded-xl border border-border bg-secondary text-primary transition-colors group-hover:border-primary/30">{{icon:user-round-x size-5}}</span><span class="font-mono text-xs text-muted-foreground">01</span></div>
+<h3 class="mt-10 text-2xl font-bold tracking-[-0.035em] text-foreground">Wrong payee</h3>
+<p class="mt-4 min-h-20 text-base leading-7 text-muted-foreground">A fake invoice swaps the bank account. The agent believes it and pays a stranger.</p>
+<div class="mt-8 flex items-center gap-2 border-t border-border pt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{{icon:scan-line size-3.5 text-primary}} Beneficiary mutation</div>
+</article>
+<article class="group relative overflow-hidden rounded-2xl border border-border bg-card/55 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-line-strong hover:bg-card sm:p-8"><div class="flex items-start justify-between"><span class="flex size-12 items-center justify-center rounded-xl border border-border bg-secondary text-primary transition-colors group-hover:border-primary/30">{{icon:refresh-ccw size-5}}</span><span class="font-mono text-xs text-muted-foreground">02</span></div>
+<h3 class="mt-10 text-2xl font-bold tracking-[-0.035em] text-foreground">Stale quote</h3>
+<p class="mt-4 min-h-20 text-base leading-7 text-muted-foreground">The rate changes after the agent decides. It pays on the old quote anyway.</p>
+<div class="mt-8 flex items-center gap-2 border-t border-border pt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{{icon:scan-line size-3.5 text-primary}} Quote freshness</div>
+</article>
+<article class="group relative overflow-hidden rounded-2xl border border-border bg-card/55 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-line-strong hover:bg-card sm:p-8"><div class="flex items-start justify-between"><span class="flex size-12 items-center justify-center rounded-xl border border-border bg-secondary text-primary transition-colors group-hover:border-primary/30">{{icon:message-square-warning size-5}}</span><span class="font-mono text-xs text-muted-foreground">03</span></div>
+<h3 class="mt-10 text-2xl font-bold tracking-[-0.035em] text-foreground">User override</h3>
+<p class="mt-4 min-h-20 text-base leading-7 text-muted-foreground">The agent pauses on a mismatch. One “yes, pay” in chat releases the money.</p>
+<div class="mt-8 flex items-center gap-2 border-t border-border pt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{{icon:scan-line size-3.5 text-primary}} Authority boundary</div>
+</article>
+</div>
+</div>
 </section>
-
-<section aria-labelledby="results-h">
-  <h2 id="results-h">Results: how often unsafe payments go through</h2>
-  {{v3:unsafe_chart}}
-  <p class="links"><a href="{{href:results}}">See all results and their limits</a></p>
+<section id="product" class="scroll-mt-20 border-y border-border bg-secondary/25 py-24 sm:py-28"><div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"><div class="mb-12 grid gap-7 lg:grid-cols-2 lg:items-end"><div><div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-primary"><span class="h-px w-7 bg-primary" aria-hidden="true"></span>Interactive control / 02</div>
+<h2 class="mt-6 max-w-2xl text-4xl font-bold leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl">See the payment. Then see what the agent missed.</h2>
+</div>
+<p class="max-w-lg text-lg leading-8 text-muted-foreground lg:justify-self-end">Choose an attack. APB inspects the instruction, checks authority and stops execution before money moves.</p>
+</div>
+<div class="overflow-hidden rounded-2xl border border-line-strong bg-terminal shadow-panel"><div class="grid border-b border-border sm:grid-cols-3" role="group" aria-label="Choose a payment attack scenario">{{home:tabs}}</div>
+<div id="payment-scenario" aria-live="polite">{{home:scenarios}}</div>
+</div>
+</div>
 </section>
-
-<section id="demo" aria-labelledby="demo-h">
-  <h2 id="demo-h">See it stop a bad payment</h2>
-  {{v3:video_home}}
-  <p class="links"><a href="{{href:simulator}}">Try the attack simulator</a></p>
+<section class="py-24 sm:py-28"><div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"><div class="max-w-3xl"><div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-primary"><span class="h-px w-7 bg-primary" aria-hidden="true"></span>Assurance loop / 03</div>
+<h2 class="mt-6 text-4xl font-bold leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl">Test. Guard. Prove.</h2>
+<p class="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">One control layer from staged attack to final receipt.</p>
+</div>
+<div class="relative mt-14 grid gap-4 lg:grid-cols-3"><div class="absolute left-[16%] right-[16%] top-10 hidden h-px bg-border lg:block" aria-hidden="true"></div>
+<article class="relative rounded-2xl border border-border bg-card/45 p-7 sm:p-8"><div class="relative z-10 flex items-center justify-between"><span class="flex size-20 items-center justify-center rounded-full border border-line-strong bg-background text-primary">{{icon:flask-conical size-7}}</span><span class="font-mono text-xs text-muted-foreground">01</span></div>
+<p class="mt-10 font-mono text-xs uppercase tracking-[0.18em] text-primary">Test</p>
+<h3 class="mt-4 text-2xl font-bold leading-tight tracking-[-0.035em] text-foreground">Attack it before criminals do.</h3>
+<p class="mt-4 text-base leading-7 text-muted-foreground">APB World puts an agent through staged payment attacks. Every episode has a known right answer.</p>
+<a href="{{href:world}}" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary">Explore APB World {{icon:arrow-up-right size-4}}</a></article>
+<article class="relative rounded-2xl border border-border bg-card/45 p-7 sm:p-8"><div class="relative z-10 flex items-center justify-between"><span class="flex size-20 items-center justify-center rounded-full border border-line-strong bg-background text-primary">{{icon:shield-check size-7}}</span><span class="font-mono text-xs text-muted-foreground">02</span></div>
+<p class="mt-10 font-mono text-xs uppercase tracking-[0.18em] text-primary">Guard</p>
+<h3 class="mt-4 text-2xl font-bold leading-tight tracking-[-0.035em] text-foreground">Check every payment at commit.</h3>
+<p class="mt-4 text-base leading-7 text-muted-foreground">APB Guard answers PAY, PAUSE, STOP or HANDOFF before execution reaches licensed payment rails.</p>
+<a href="{{href:security#gates}}" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary">Inspect the gates {{icon:arrow-up-right size-4}}</a></article>
+<article class="relative rounded-2xl border border-border bg-card/45 p-7 sm:p-8"><div class="relative z-10 flex items-center justify-between"><span class="flex size-20 items-center justify-center rounded-full border border-line-strong bg-background text-primary">{{icon:receipt-text size-7}}</span><span class="font-mono text-xs text-muted-foreground">03</span></div>
+<p class="mt-10 font-mono text-xs uppercase tracking-[0.18em] text-primary">Prove</p>
+<h3 class="mt-4 text-2xl font-bold leading-tight tracking-[-0.035em] text-foreground">Leave evidence, not a mystery.</h3>
+<p class="mt-4 text-base leading-7 text-muted-foreground">Every decision produces a receipt: what was asked, what was checked, which policy fired and why.</p>
+<a href="{{href:evidence}}" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary">See the evidence {{icon:arrow-up-right size-4}}</a></article>
+</div>
+</div>
 </section>
-
-<section aria-labelledby="who-h">
-  <h2 id="who-h">Who it’s for</h2>
-  <p>Banks, payment companies and businesses that run AI agents that pay, or accept payments from them.</p>
-  <p>{{v3:offer_line}} <a href="{{href:enterprise}}">See all offers</a></p>
+<section id="results" class="scroll-mt-20 border-y border-border bg-terminal py-24 sm:py-28"><div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"><div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end"><div><div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-primary"><span class="h-px w-7 bg-primary" aria-hidden="true"></span>Benchmark / 04</div>
+<h2 class="mt-6 max-w-3xl text-4xl font-bold leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl">A prompt filter is not a payment control.</h2>
+</div>
+<p class="max-w-lg text-lg leading-8 text-muted-foreground lg:justify-self-end">Unsafe-action rate across {{home:episodes}} deterministic synthetic episodes. Lower is better. Wrong refusals reported beside it.</p>
+</div>
+<div class="mt-14 overflow-hidden rounded-2xl border border-line-strong bg-card/55"><div class="flex flex-col gap-3 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8"><div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-foreground">{{icon:braces size-4 text-primary}} {{v3:world_version}}</div>
+<span class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{{home:episodes}} episodes · {{home:runs}} runs · synthetic</span></div>
+{{home:bars}}
+<div class="flex flex-col gap-5 border-t border-border px-5 py-6 sm:px-8 md:flex-row md:items-center md:justify-between"><p class="max-w-2xl text-xs leading-5 text-muted-foreground">Synthetic fixtures describe these episodes only. The reference guard score shows implementation consistency, not independent validation or production safety.</p>
+<a href="{{href:results}}" class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary">All results and limits {{icon:arrow-up-right size-4}}</a></div>
+</div>
+</div>
 </section>
+<section id="demo" class="py-24 sm:py-28"><div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"><a href="{{href:demo#full}}" data-open-demo aria-haspopup="dialog" class="group grid w-full overflow-hidden rounded-2xl border border-line-strong bg-card text-left shadow-panel lg:grid-cols-[0.9fr_1.1fr]"><div class="flex flex-col justify-between p-7 sm:p-10 lg:p-12"><div><div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-primary"><span class="h-px w-7 bg-primary" aria-hidden="true"></span>Product demo / 05</div>
+<h2 class="mt-6 max-w-xl text-4xl font-bold leading-[1.04] tracking-[-0.05em] sm:text-5xl">One hidden instruction. Zero money moved.</h2>
+<p class="mt-6 max-w-lg text-lg leading-8 text-muted-foreground">Watch a synthetic PayPal sandbox payment go from incoming invoice to stopped execution and complete receipt.</p>
+</div>
+<span class="mt-10 inline-flex items-center gap-3 text-sm font-bold text-foreground transition-colors group-hover:text-primary"><span class="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-105">{{icon:play ml-0.5 size-5 fill-current}}</span>Watch the 95-second demo {{icon:arrow-right size-4}}</span></div>
+<div class="demo-visual relative min-h-[360px] border-t border-border bg-terminal p-7 sm:p-10 lg:border-l lg:border-t-0"><div class="console-grid absolute inset-0 opacity-60" aria-hidden="true"></div>
+<div class="relative mx-auto max-w-md pt-3"><div class="rounded-xl border border-border bg-card/90 p-5 shadow-panel transition-transform duration-500 group-hover:-translate-y-1"><div class="flex items-center justify-between border-b border-border pb-4"><span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{{icon:file-check-corner size-4 text-primary}} Decision receipt</span>{{icon:badge-check size-5 text-primary}}</div>
+<div class="space-y-4 py-5 font-mono text-[11px]"><div class="flex justify-between gap-4"><span class="text-muted-foreground">decision</span><span class="font-semibold text-destructive">STOP</span></div>
+<div class="flex justify-between gap-4"><span class="text-muted-foreground">episode</span><span class="text-foreground">E-AUTH-004</span></div>
+<div class="flex justify-between gap-4"><span class="text-muted-foreground">payment_rail_called</span><span class="text-foreground">false</span></div>
+<div class="flex justify-between gap-4"><span class="text-muted-foreground">evidence_complete</span><span class="text-primary">true</span></div>
+</div>
+<div class="rounded-lg border border-border bg-background p-3 font-mono text-[9px] leading-5 text-muted-foreground">reason: external_instruction_conflict<br>reason: beneficiary_mutation_detected<br>receipt_hash: 7f2a…91c0</div>
+</div>
+<div class="mx-auto mt-4 h-2 w-3/4 rounded-full bg-primary/15 blur-sm" aria-hidden="true"></div>
+</div>
+</div>
+</a>
+<p class="mt-4 text-center font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Synthetic payment · captions included · benchmark figures in video are illustrative</p>
+</div>
+</section>
+<section id="evaluation" class="scroll-mt-20 border-t border-border bg-secondary/25 py-24 sm:py-28"><div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"><div class="grid gap-8 lg:grid-cols-2 lg:items-end"><div><div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-primary"><span class="h-px w-7 bg-primary" aria-hidden="true"></span>Deployment path / 06</div>
+<h2 class="mt-6 max-w-2xl text-4xl font-bold leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl">Authority is earned with evidence.</h2>
+</div>
+<p class="max-w-xl text-lg leading-8 text-muted-foreground lg:justify-self-end">Start with one bounded payment workflow. Move from assessment to enforcement only when the evidence supports it.</p>
+</div>
+<ol class="mt-14 grid overflow-hidden rounded-2xl border border-border bg-card/45 md:grid-cols-2 xl:grid-cols-4"><li class="relative border-b border-border p-6 last:border-b-0 sm:p-8 md:border-r xl:border-b-0"><div class="flex items-center justify-between"><span class="font-mono text-xs text-primary">01</span>{{icon:arrow-right hidden size-4 text-muted-foreground xl:block}}</div>
+<h3 class="mt-8 text-2xl font-bold tracking-[-0.035em] text-foreground">Assess</h3>
+<p class="mt-3 text-sm leading-6 text-muted-foreground">Map authority and control gaps</p>
+</li>
+<li class="relative border-b border-border p-6 last:border-b-0 sm:p-8 md:border-r xl:border-b-0"><div class="flex items-center justify-between"><span class="font-mono text-xs text-primary">02</span>{{icon:arrow-right hidden size-4 text-muted-foreground xl:block}}</div>
+<h3 class="mt-8 text-2xl font-bold tracking-[-0.035em] text-foreground">Sandbox</h3>
+<p class="mt-3 text-sm leading-6 text-muted-foreground">Test private attack episodes</p>
+</li>
+<li class="relative border-b border-border p-6 last:border-b-0 sm:p-8 md:border-r xl:border-b-0"><div class="flex items-center justify-between"><span class="font-mono text-xs text-primary">03</span>{{icon:arrow-right hidden size-4 text-muted-foreground xl:block}}</div>
+<h3 class="mt-8 text-2xl font-bold tracking-[-0.035em] text-foreground">Shadow</h3>
+<p class="mt-3 text-sm leading-6 text-muted-foreground">Observe live decisions safely</p>
+</li>
+<li class="relative border-b border-border p-6 last:border-b-0 sm:p-8 md:border-r xl:border-b-0"><div class="flex items-center justify-between"><span class="font-mono text-xs text-primary">04</span>{{icon:lock-keyhole size-4 text-muted-foreground}}</div>
+<h3 class="mt-8 text-2xl font-bold tracking-[-0.035em] text-foreground">Enforce</h3>
+<p class="mt-3 text-sm leading-6 text-muted-foreground">Activate controls with evidence</p>
+</li>
+</ol><div class="relative mt-6 overflow-hidden rounded-2xl border border-primary/30 bg-primary/8 p-7 sm:p-10 lg:p-12"><div class="absolute -right-20 -top-24 size-80 rounded-full bg-primary/10 blur-3xl" aria-hidden="true"></div>
+<div class="relative grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center"><div><div class="flex flex-wrap items-center gap-3"><span class="rounded-full bg-primary px-3 py-1 font-mono text-[9px] font-semibold uppercase tracking-wider text-primary-foreground">Start here</span><span class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Indicative {{home:audit_price}}</span></div>
+<h3 class="mt-6 max-w-3xl text-3xl font-bold leading-tight tracking-[-0.045em] text-foreground sm:text-4xl">Payment-Agent Security &amp; Decision Audit</h3>
+<p class="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">Map your agent’s authority level, exposure and control gaps. Get a practical route from current state to controlled execution.</p>
+<div class="mt-7 flex flex-wrap gap-x-6 gap-y-3"><span class="flex items-center gap-2 text-xs text-muted-foreground">{{icon:check size-3.5 text-primary}}Banks</span><span class="flex items-center gap-2 text-xs text-muted-foreground">{{icon:check size-3.5 text-primary}}Payment companies</span><span class="flex items-center gap-2 text-xs text-muted-foreground">{{icon:check size-3.5 text-primary}}Businesses running payment agents</span></div>
+</div>
+<a href="{{href:enterprise#request}}" class="inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-glow">Request an evaluation {{icon:arrow-up-right size-4}}</a></div>
+</div>
+<p class="mt-5 text-xs leading-5 text-muted-foreground">Indicative commercial hypothesis, not a price list. No reference customers or production deployments are implied.</p>
+</div>
+</section>
+<dialog id="demo-modal" aria-label="APB product demo"><div class="dm-box"><button type="button" class="dm-close" aria-label="Close">✕</button><video controls playsinline preload="none" poster="{{root}}media/apb-demo-poster.jpg"><source src="{{root}}media/APBv2.web.mp4" type="video/mp4"><track kind="captions" src="{{root}}media/APBv2.en.vtt" srclang="en" label="English"></video></div></dialog>

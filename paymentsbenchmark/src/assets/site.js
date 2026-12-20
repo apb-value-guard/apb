@@ -1,5 +1,5 @@
-/* paymentsbenchmark.com · progressive enhancement only: motion, the request form helper and
-   the click-to-load explainer video. Every word and number is already in the HTML. */
+/* paymentsbenchmark.com · progressive enhancement only: motion, the mobile menu, the scenario tabs, the demo
+   modal, the request form helper and the click-to-load explainer video. Every word and number is already in the HTML. */
 // ---- Motion: section fade-ins, bars, table marks and count-ups. Off with reduced motion. ----
 (function () {
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -7,13 +7,13 @@
   var each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
   // Counts up to the figure already in the page, then puts that exact text back.
   function countUp(el) {
-    var text = el.textContent, m = /^([0-9]+)([.]([0-9]+))?%$/.exec(text);
+    var text = el.textContent, m = /^([0-9]+(?:[.]([0-9]+))?)(%|[/][0-9]+)$/.exec(text);
     if (!m) return;
-    var to = parseFloat(text), dec = (m[3] || "").length, t0 = null;
+    var to = parseFloat(m[1]), dec = (m[2] || "").length, t0 = null;
     var step = function (ts) {
       if (t0 === null) t0 = ts;
       var p = Math.min(1, (ts - t0) / 1600);
-      el.textContent = p < 1 ? (to * (1 - Math.pow(1 - p, 3))).toFixed(dec) + "%" : text;
+      el.textContent = p < 1 ? (to * (1 - Math.pow(1 - p, 3))).toFixed(dec) + m[3] : text;
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -32,8 +32,51 @@
     el.classList.add("wait");
     io.observe(el);
   });
-  each("[data-inview],[data-count],.steps", function (el) { io.observe(el); });
+  each("[data-inview],[data-count]", function (el) { io.observe(el); });
   root.classList.add("anim");
+})();
+
+// ---- Mobile menu. ----
+(function () {
+  var btn = document.querySelector(".menu-btn"), menu = document.getElementById("menu");
+  if (!btn || !menu) return;
+  var set = function (open) {
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  };
+  btn.addEventListener("click", function () { set(menu.hidden); });
+  menu.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
+})();
+
+// ---- Home: scenario tabs. Every scenario is already in the HTML. ----
+(function () {
+  var tabs = document.querySelectorAll(".lab-tab"), panels = document.querySelectorAll(".lab-panel");
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t, k) { t.setAttribute("aria-pressed", String(k === i)); });
+      panels.forEach(function (p, k) { p.hidden = k !== i; });
+    });
+  });
+})();
+
+// ---- Home: product demo in a modal. <dialog> handles Escape and keeps the focus inside. ----
+(function () {
+  var modal = document.getElementById("demo-modal");
+  if (!modal || !modal.showModal) return; // the links then go to /demo
+  var video = modal.querySelector("video");
+  document.querySelectorAll("[data-open-demo]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      modal.showModal();
+      document.body.style.overflow = "hidden";
+      video.play().catch(function () {}); // the visitor can still press play
+    });
+  });
+  modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest(".dm-close")) modal.close(); });
+  modal.addEventListener("close", function () { video.pause(); document.body.style.overflow = ""; });
 })();
 
 // ---- APB v3.1: pilot request. No server: it opens the visitor's own mail app. ----

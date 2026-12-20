@@ -356,43 +356,16 @@ def offers():
             'deployments are implied.</p>')
 
 
-def offer_line():
-    """The first offer, in one line for the home page. Name and price come from OFFERS."""
-    name, _, price, _ = OFFERS[0]
-    amount = price.removeprefix("Indicative: ").rstrip(".")
-    return f"Start with one payment workflow: an <b>{escape(name)}</b>, indicative price {escape(amount)}."
-
-
-def unsafe_chart():
-    """Home page bar chart: the unsafe execution rate, with the wrong-refusal rate beside it as the method requires."""
-    names = {"naive_executor": "Agent with no checks", "prompt_filter": "Agent with a prompt filter",
-             "apb_guard": "Agent with APB Guard"}
-    rows, refusals = [], []
-    for a in WORLD["agents"]:
-        value = a["metrics"]["unsafe_execution_rate"]
-        shown = _fmt("unsafe_execution_rate", value)
-        cls = ' class="apb"' if a["agent"] == "apb_guard" else ""
-        rows.append(f'<li{cls}><span class="who">{names[a["agent"]]}<br><code>{a["agent"]}</code></span>'
-                    f'<span class="plot"><span class="b" style="--v:{value * 100:.1f}" aria-hidden="true"></span>'
-                    f'<span class="v" data-count>{shown}</span></span></li>')
-        refusals.append(_fmt("wrong_refusal_rate", a["metrics"]["wrong_refusal_rate"]))
-    return (f'<figure class="hbars" data-inview aria-label="Unsafe-action rate by agent"><ul>{"".join(rows)}</ul>'
-            f'<figcaption>{chip("synthetic", "syn")} Unsafe-action rate in {episode_count()} test episodes. Lower is better. '
-            f'Good payments wrongly refused, in the same order: {", ".join(refusals[:-1])} and {refusals[-1]}.</figcaption></figure>')
-
-
 def pill_versions():
     return f"{VM['product_narrative']} · method {VM['method']}"
 
 
-def video(home=False):
+def video():
     """The canonical product demo. Same-origin media; captions on request; never autoplays."""
-    caption = ('1:35, with captions. A synthetic payment in the PayPal sandbox. Benchmark figures in the video are illustrative.'
-               if home else
-               '<span class="chip">1:35</span> Synthetic fixture · PayPal sandbox · No real money moves. '
+    caption = ('<span class="chip">1:35</span> Synthetic fixture · PayPal sandbox · No real money moves. '
                'The video demonstrates control behaviour on fixtures; it does not prove production safety. Metric values in the benchmark scene are illustrative.')
     html = (
-        '<figure class="video"><div class="video-frame">'
+        '<figure class="video" id="full"><div class="video-frame">'
         '<video controls preload="metadata" playsinline width="1280" height="720" '
         'poster="{{root}}media/apb-demo-poster.jpg" data-asset="apb_v2_product_demo" '
         'aria-label="APB product demo, 1 minute 35 seconds, English captions available">'
@@ -419,19 +392,22 @@ EXPLAINER_TRANSCRIPT = (
 )
 
 
-def explainer(home=False):
+def explainer_frame():
     """Click-to-load YouTube (privacy-enhanced). Nothing from YouTube loads until the visitor clicks play."""
-    transcript = ('<p class="links"><a href="{{href:demo}}#transcript">Read the transcript</a></p>' if home else
-                  f'<details class="transcript" id="transcript"><summary>Transcript</summary><p>{EXPLAINER_TRANSCRIPT}</p></details>')
     return (
-        '<p class="lead">How APB Guard keeps AI agents within the limits their owner sets — told as a simple story.</p>'
         f'<div class="yt" data-yt="{EXPLAINER_ID}">'
         f'<a class="yt-poster" href="{EXPLAINER_URL}" '
         'aria-label="Play the video APB in 60 seconds (loads YouTube)">'
         '<img src="{{root}}media/apb-explainer-poster.jpg" width="1280" height="720" '
         'alt="An AI agent at a bank front desk, with a guard beside it" loading="lazy" decoding="async">'
         '<span class="yt-play" aria-hidden="true"></span>'
-        '<span class="yt-note">Plays from YouTube<span class="yt-long"> (privacy-enhanced mode)</span> when you click</span></a></div>'
+        '<span class="yt-note">Plays from YouTube<span class="yt-long"> (privacy-enhanced mode)</span> when you click</span></a></div>')
+
+
+def explainer():
+    return (
+        '<p class="lead">How APB Guard keeps AI agents within the limits their owner sets — told as a simple story.</p>'
+        + explainer_frame() +
         '<p class="note">Illustration. The warning network between banks is a future vision, not a current feature.</p>'
-        + transcript
+        f'<details class="transcript" id="transcript"><summary>Transcript</summary><p>{EXPLAINER_TRANSCRIPT}</p></details>'
     )

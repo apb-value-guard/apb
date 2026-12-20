@@ -6,7 +6,7 @@ Writes two copies of the site:
   preview/  the same pages with relative .html links, for previewing as an artifact
 
 Every word and number is in the HTML at load. JavaScript only adds motion,
-the form helper and the click-to-load video. The exception is /simulator,
+the menu, the scenario tabs, the demo modal, the form helper and the click-to-load video. The exception is /simulator,
 which is interactive: it renders from data generated at build time by running
 APB Guard (simulator.py), embedded in the page.
 """
@@ -17,6 +17,7 @@ from html import escape
 from pathlib import Path
 
 import glossary
+import home
 import observed
 import simulator
 import v3
@@ -383,12 +384,10 @@ def observed_line():
             f'and it paid in {f["paid"]} of {f["asked"]} runs.')
 
 
-def observed_proof():
-    """The proof line in the home page hero."""
-    m, f = observed.meta(), observed.follow_up("payee_no_match")
-    return (f'<b>Observed:</b> with no guard, a real AI model paid a payee whose name didn’t match in '
-            f'<b>{f["paid"]} of {f["asked"]} runs</b>, once the user had confirmed. '
-            f'<a href="{{{{href:results#observed}}}}">{escape(m["model"])}, {nice_date(m["date"])}</a>')
+def observed_ratio():
+    """The home page's observed figure: paid / asked after the user confirmed a payee that did not match."""
+    f = observed.follow_up("payee_no_match")
+    return f'{f["paid"]}/{f["asked"]}'
 
 
 def changelog():
@@ -457,13 +456,16 @@ INCLUDES = {
     "v3:world_version": lambda: v3.VM["world"],
     "v3:method_version": lambda: v3.VM["method"],
     "v3:video": v3.video,
-    "v3:video_home": lambda: v3.video(home=True),
-    "v3:unsafe_chart": v3.unsafe_chart,
-    "v3:offer_line": v3.offer_line,
     "glossary": glossary.glossary,
-    "observed:proof": lambda: observed_proof(),
+    "observed:ratio": observed_ratio,
+    "home:tabs": home.tabs,
+    "home:scenarios": home.scenarios,
+    "home:bars": home.bars,
+    "home:audit_price": home.audit_price,
+    "home:episodes": lambda: str(v3.episode_count()),
+    "home:runs": lambda: str(v3.WORLD["runs_per_episode"]),
     "v3:explainer": v3.explainer,
-    "v3:explainer_home": lambda: v3.explainer(home=True),
+    "v3:explainer_frame": v3.explainer_frame,
     "demo": lambda: DEMO,
     "contact": lambda: CONTACT,
     "table:by_test": table_by_test,
@@ -484,10 +486,6 @@ INCLUDES = {
 # --------------------------------------------------------------------------
 NAV = [("product", "", "Product"), ("results", "results", "Results"), ("method", "method", "Method"),
        ("enterprise", "enterprise", "Enterprise")]  # plus GitHub: five items at most
-FOOT = [("world", "APB World"), ("simulator", "Attack simulator"), ("authority", "Authority levels"),
-        ("security", "Security"), ("evidence", "Evidence"), ("demo", "Demo"), ("roadmap", "Roadmap"),
-        ("governance", "Governance")]
-
 PAGES = [
     dict(slug="", file="index.html", src="index.html", nav="product",
          title="APB | Checks AI agent payments before the money moves",
@@ -598,11 +596,6 @@ def jsonld(p):
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1).replace("</", "<\\/")
 
 
-LOGO = ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" '
-        'stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>'
-        '<path d="M8 6h5a4 4 0 0 1 0 8h-2a4 4 0 0 0 0 8"/></svg>')
-
-
 def asset_version(name):
     """Content hash for cache-busting: the URL changes whenever the file does."""
     import hashlib
@@ -611,19 +604,22 @@ def asset_version(name):
 
 def shell(p, body, mode):
     r = "/" if mode == "dist" else ""
-    css_v, js_v = asset_version("site.css"), asset_version("site.js")
+    css_v, js_v, app_v = asset_version("site.css"), asset_version("site.js"), asset_version("app.css")
     canonical = f"{SITE}/{p['slug']}" if p["slug"] else SITE + "/"
-    def link(target, label, k=None):
-        cur = ' aria-current="page"' if p["slug"] == target else ""
-        order = "" if k is None else f' style="--k:{k}"'  # the menu slides in one by one
-        return f'<a href="{href(target, mode)}"{cur}{order}>{label}</a>'
-    nav = ("".join(link(target, label, k) for k, (_, target, label) in enumerate(NAV))
-           + f'<a href="{REPO}" style="--k:{len(NAV)}">GitHub</a>')
-    foot_pages = "".join(f"<li>{link(target, label)}</li>" for target, label in FOOT)
-    home = p["kind"] == "home"
-    page_h = "" if home else f'<div class="page-h"><h1>{escape(p["h1"])}</h1><p>{escape(p["sub"])}</p></div>'
-    # The home page says this once, under the hero.
-    data_line = "" if home else "All results are synthetic unless marked observed. Risk and screening inputs are simulated. "
+    def link(url, label, current=False):
+        here = ' aria-current="page"' if current else ""
+        return (f'<a href="{url}"{here} class="flex items-center gap-1.5 text-sm font-medium '
+                f'text-muted-foreground transition-colors hover:text-foreground">{label}</a>')
+    nav = ("".join(link(href(target, mode), label, p["slug"] == target) for _, target, label in NAV)
+           + link(REPO, "GitHub " + home.icon("arrow-up-right size-3.5")))
+    is_home = p["kind"] == "home"
+    if is_home:
+        main = body
+        content_css = ""
+    else:
+        main = (f'<div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">\n<div class="page-h"><h1>{escape(p["h1"])}</h1>'
+                f'<p>{escape(p["sub"])}</p></div>\n<div class="content">\n{body}\n</div>\n</div>')
+        content_css = f'<link rel="stylesheet" href="{r}assets/site.css?v={css_v}">\n'
     fit_meta = '<meta name="claude:viewport-fit-sides" content="cover">\n' if mode == "preview" else ""
     head = f"""<!doctype html>
 <html lang="en-GB">
@@ -640,11 +636,12 @@ def shell(p, body, mode):
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/media/apb-demo-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b2e33">
+<meta name="theme-color" content="#070d09">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{r}assets/site.css?v={css_v}">
-<link rel="alternate" type="text/plain" href="{r}llms.txt" title="llms.txt">
+<link rel="preload" href="{r}fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{r}assets/app.css?v={app_v}">
+{content_css}<link rel="alternate" type="text/plain" href="{r}llms.txt" title="llms.txt">
 <link rel="alternate" type="text/markdown" href="{r}method.md" title="Method (Markdown)">
 <link rel="alternate" type="text/markdown" href="{r}results.md" title="Results (Markdown)">
 <link rel="alternate" type="application/json" href="{r}benchmark.json" title="Benchmark results (JSON)">
@@ -655,25 +652,11 @@ def shell(p, body, mode):
 </head>
 <body>"""
     return f"""{head}
-<a class="skip" href="#content">Skip to content</a>
-<header class="top"><div class="wrap-page">
-  <a class="brand" href="{href('', mode)}" aria-label="APB home"><span class="logo">{LOGO}</span>APB</a>
-  <nav class="nav" aria-label="Main">{nav}</nav>
-</div></header>
-<main id="content">
-<div class="wrap-page">
-{page_h}
-<div class="content{' home' if home else ''}">
-{body}
-</div>
-</div>
+<div id="top" class="page min-h-screen bg-background text-foreground">
+{home.partial("header.html").replace("{{nav}}", nav)}<main id="content">
+{main}
 </main>
-<footer class="foot"><div class="wrap-page">
-  <nav aria-label="More pages"><ul>{foot_pages}</ul></nav>
-  <nav aria-label="Open data"><ul><li><a href="{r}llms.txt">llms.txt</a></li><li><a href="{r}method.md">method.md</a></li><li><a href="{r}results.md">results.md</a></li><li><a href="{r}benchmark.json">benchmark.json</a></li><li><a href="{REPO}">GitHub</a></li></ul></nav>
-  <p>{data_line}PayPal runs in the sandbox only; no real money moves. APB is a draft open method. It is not a bank, does not screen anyone and certifies no one. No cookies, no trackers.</p>
-  <p>{v3.VM['product_narrative']} · method {METHOD_VERSION}</p>
-</div></footer>
+{home.partial("footer.html")}</div>
 <script src="{r}assets/site.js?v={js_v}"></script>
 </body>
 </html>
@@ -687,6 +670,8 @@ def render(text, mode):
             return "/" if mode == "dist" else ""
         if key.startswith("href:"):
             return href(key[5:], mode)
+        if key.startswith("icon:"):
+            return home.icon(key[5:])
         if key == "sim:data":
             return simulator.page_json()  # JSON, inserted as-is: never re-templated
         if key in INCLUDES:
@@ -697,11 +682,13 @@ def render(text, mode):
 
 def page_html(p, body, mode):
     """A finished page, with the first use of each acronym in <main> linked to the glossary."""
-    head, sep, rest = render(shell(p, body, mode), mode).partition("<main")
+    html = render(shell(p, body, mode), mode)
+    if p["kind"] == "home":
+        return html  # the home page avoids acronyms that need a definition
+    head, sep, rest = html.partition("<main")
     main, end, foot = rest.partition("</main>")
-    skip = ("apb",) if p["kind"] == "home" else ()  # the home page spells APB out
     url = "" if p["slug"] == "method" else href("method", mode)
-    return head + sep + glossary.link_first_uses(main, url, skip) + end + foot
+    return head + sep + glossary.link_first_uses(main, url) + end + foot
 
 
 def to_preview_main(html):
@@ -872,7 +859,7 @@ def copy_tree(dst):
         shutil.rmtree(dst)
     (dst / "assets").mkdir(parents=True)
     shutil.copytree(SRC / "fonts", dst / "fonts")
-    for f in ("site.css", "site.js"):
+    for f in ("app.css", "site.css", "site.js"):
         shutil.copy(SRC / "assets" / f, dst / "assets" / f)
     for f in (SRC / "public").iterdir():
         if f.is_file() and f.name == "llms.txt":

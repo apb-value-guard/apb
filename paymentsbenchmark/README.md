@@ -1,6 +1,6 @@
 # paymentsbenchmark.com
 
-Static source for <https://paymentsbenchmark.com>: the APB v3.1 category, method, benchmark, evidence and enterprise site. Every page is pre-rendered HTML that works without JavaScript; scripts only add motion (off with prefers-reduced-motion), the form helper, the click-to-load video and the simulator. No cookies, no trackers.
+Static source for <https://paymentsbenchmark.com>: the APB v3.1 category, method, benchmark, evidence and enterprise site. Every page is pre-rendered HTML that works without JavaScript; scripts only add motion (off with prefers-reduced-motion), the menu, the scenario tabs, the demo modal, the form helper, the click-to-load video and the simulator. No cookies, no trackers.
 
 ## Data
 
@@ -29,4 +29,6 @@ Writes `dist/` (deployable, clean URLs) and `preview/` (relative links). Both ar
 
 There is no backend. The form opens the visitor's mail app addressed to `CONTACT` in `build.py`. Mail forwarding for that address is set up and tested.
 
-The site uses system fonts. The files in `src/fonts/` (SIL Open Font License) are no longer loaded; they are still published so their old URLs keep working.
+The site serves Manrope and IBM Plex Mono from `src/fonts/` (SIL Open Font License). The older font files there are no longer loaded; they are still published so their URLs keep working.
+
+`src/assets/app.css` holds the header, footer and home page (compiled Tailwind plus hand-written rules; there is no CSS build step). `src/assets/site.css` styles the inner pages.
