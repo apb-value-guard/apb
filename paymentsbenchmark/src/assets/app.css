@@ -37,9 +37,8 @@
 .lab-tab[aria-pressed=true] :is(.lab-n,.lab-arrow){color:var(--color-primary)}
 .bar-neutral{background:var(--color-muted-foreground)}
 .box-pause{border-color:color-mix(in oklab,var(--color-warning) 40%,transparent);background:color-mix(in oklab,var(--color-warning) 8%,transparent)}
-#demo-modal{margin:auto;padding:0;width:min(1100px,calc(100% - 2rem));max-width:none;background:none;color:inherit;overflow:visible}
-#demo-modal::backdrop{background:oklch(0% 0 0/.8);backdrop-filter:blur(6px)}
-.dm-box{position:relative;border:1px solid var(--color-line-strong);border-radius:1rem;overflow:hidden}
+#demo-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:oklch(0% 0 0/.8);backdrop-filter:blur(6px)}
+.dm-box{position:relative;width:min(1100px,100%);border:1px solid var(--color-line-strong);border-radius:1rem;overflow:hidden}
 .dm-close{position:absolute;top:.5rem;right:.5rem;z-index:2;width:2.75rem;height:2.75rem;border-radius:999px;background:oklch(0% 0 0/.6);color:#fff;border:1px solid var(--color-line-strong);cursor:pointer}
 
 /* ===== 3. Shell and motion ===== */

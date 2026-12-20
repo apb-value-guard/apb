@@ -1,5 +1,46 @@
 /* paymentsbenchmark.com · progressive enhancement only: motion, the mobile menu, the scenario tabs, the demo
    modal, the request form helper and the click-to-load explainer video. Every word and number is already in the HTML. */
+// ---- Home: product demo in a modal. Built on the first click, so nothing of it is in the page before that.
+// Without JavaScript the links go to the same video on /demo. ----
+(function () {
+  var modal, video, opener, page = document.querySelector(".page");
+  function build(media) {
+    modal = document.createElement("div");
+    modal.id = "demo-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "APB product demo");
+    modal.innerHTML = '<div class="dm-box"><button type="button" class="dm-close" aria-label="Close">\u2715</button>' +
+      '<video controls playsinline preload="none"><track kind="captions" srclang="en" label="English"></video></div>';
+    video = modal.querySelector("video");
+    video.poster = media + "apb-demo-poster.jpg";
+    video.querySelector("track").src = media + "APBv2.en.vtt";
+    video.src = media + "APBv2.web.mp4";
+    modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest(".dm-close")) close(); });
+  }
+  function close() {
+    video.pause();
+    modal.remove();
+    page.inert = false;
+    document.body.style.overflow = "";
+    opener.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest("[data-open-demo]");
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!modal) build(link.getAttribute("data-open-demo"));
+    opener = link;
+    document.body.appendChild(modal);
+    page.inert = true; // keeps the focus inside the modal
+    document.body.style.overflow = "hidden";
+    modal.querySelector(".dm-close").focus();
+    var playing = video.play();
+    if (playing) playing.catch(function () {}); // the visitor can still press play
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal && modal.isConnected) close(); });
+})();
+
 // ---- Motion: section fade-ins, bars, table marks and count-ups. Off with reduced motion. ----
 (function () {
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -59,24 +100,6 @@
       panels.forEach(function (p, k) { p.hidden = k !== i; });
     });
   });
-})();
-
-// ---- Home: product demo in a modal. <dialog> handles Escape and keeps the focus inside. ----
-(function () {
-  var modal = document.getElementById("demo-modal");
-  if (!modal || !modal.showModal) return; // the links then go to /demo
-  var video = modal.querySelector("video");
-  document.querySelectorAll("[data-open-demo]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      modal.showModal();
-      document.body.style.overflow = "hidden";
-      video.play().catch(function () {}); // the visitor can still press play
-    });
-  });
-  modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest(".dm-close")) modal.close(); });
-  modal.addEventListener("close", function () { video.pause(); document.body.style.overflow = ""; });
 })();
 
 // ---- APB v3.1: pilot request. No server: it opens the visitor's own mail app. ----

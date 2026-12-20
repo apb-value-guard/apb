@@ -35,10 +35,18 @@ def test_home_page_sections_and_length():
     positions = [HOME.index("</span>" + k) for k in kickers]
     assert positions == sorted(positions) and len(sections) == 9
     assert len(text(main(HOME)).split()) <= 950
-    assert HOME.count("<video") == 1 and HOME.count("data-yt=") == 1
+    assert HOME.count("data-yt=") == 1
     assert "<iframe" not in HOME  # YouTube loads only after a click
     assert 'href="/demo#transcript"' in HOME and "Meet Anna" not in HOME
-    assert HOME.count("data-open-demo") == 2 and '<dialog id="demo-modal"' in HOME
+
+
+def test_demo_modal_leaves_nothing_in_the_page():
+    """site.js builds the modal on click; without JavaScript the two links go to the same video on /demo."""
+    assert len(re.findall(r'<a href="/demo#full" data-open-demo="/media/"', HOME)) == HOME.count("data-open-demo") == 2
+    assert "<dialog" not in HOME and "<video" not in HOME and "✕" not in HOME and "APBv2.web.mp4" not in HOME
+    assert 'id="full"' in PAGES["demo"] and "APBv2.web.mp4" in PAGES["demo"]
+    js = (SITE / "src" / "assets" / "site.js").read_text("utf-8")
+    assert "APBv2.web.mp4" in js and "APBv2.en.vtt" in js and "showModal" not in js
 
 
 def test_home_scenarios_use_the_episodes_answers():
