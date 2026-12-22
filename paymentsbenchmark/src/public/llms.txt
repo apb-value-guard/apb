@@ -14,6 +14,7 @@ Key facts ({{v3:pill_versions}} · {{v3:world_version}} · {{v3:episode_count}} 
 
 - [Product](https://paymentsbenchmark.com/): what APB does in one minute: the problem, how it works, headline results, demo video
 - [APB World](https://paymentsbenchmark.com/world): controlled evaluation and the episode set
+- [Attack simulator](https://paymentsbenchmark.com/simulator): pick one of six attacks, set the authority level and the gates, and see whether the payment holds; synthetic, nothing is sent
 - [Authority model](https://paymentsbenchmark.com/authority): Levels 0–5 and the authority lifecycle
 - [Method](https://paymentsbenchmark.com/method): actions, gates, scoring, reason codes, versions, glossary, limitations
 - [Security](https://paymentsbenchmark.com/security): threats, instruction hierarchy, security gates, episode E-AUTH-004, scenario matrix, control status, non-claims

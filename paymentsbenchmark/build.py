@@ -28,7 +28,7 @@ SITE = "https://paymentsbenchmark.com"
 REPO = "https://github.com/apb-value-guard/apb"
 METHOD_VERSION = v3.VM["method"]
 CORRIDOR_METHOD = "apb-0.1"
-MODIFIED = "2026-12-20"  # this site revision; sitemap lastmod and JSON-LD dateModified
+MODIFIED = "2026-12-22"  # this site revision; sitemap lastmod and JSON-LD dateModified
 DEMO = v3.DEMO_URL
 CONTACT = "evaluations@paymentsbenchmark.com"
 
@@ -398,6 +398,9 @@ def changelog():
     first = observed.first_summary()
     m = observed.meta()
     entries = [
+        ("2026-12-22", "Attack simulator",
+         "The simulator opens on six ready-made attacks, with an authority slider and ten gates to switch off. The earlier "
+         "connect, bind and pay steps are the second tab. <b>No score changed</b>, and no method rule, episode or test changed."),
         ("2026-12-20", "Site redesign",
          "Shorter home page in plain English, light theme, one menu. Security gates and the E-AUTH-004 example moved from the home "
          "page to /security, the standards list to /evidence. The authority ladder, metric definitions and explainer video are on "
@@ -499,9 +502,9 @@ PAGES = [
               "and policies, hidden facts and deterministic answer keys.", kind="world"),
     dict(slug="simulator", file="simulator.html", src="simulator.html", nav="world",
          title="Attack simulator · APB", h1="Attack simulator",
-         sub="Connect, bind, pay · every outcome from APB Guard on synthetic episodes",
-         desc="Connect an agent through a connector, bind its authority, then try to break the payment. Every check, "
-              "delegation record and gate result comes from APB Guard on synthetic APB World episodes.", kind="simulator"),
+         sub="Pick an attack, set the controls, see if the payment holds · synthetic episodes",
+         desc="Pick one of six payment attacks, set the agent's authority and controls, and see whether the payment is "
+              "stopped. Results come from APB Guard on synthetic APB World episodes. No real money moves.", kind="simulator"),
     dict(slug="authority", file="authority.html", src="authority.html", nav="authority",
          title="Authority Levels 0–5 · defensive co-scaling", h1="Authority model",
          sub="Never grant Level 4 payment authority with Level 1 controls",

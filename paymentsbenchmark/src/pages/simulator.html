@@ -1,6 +1,6 @@
 <style>
-/* Attack simulator. Three steps on one page, top to bottom: Connect, Bind, Pay. Every outcome comes from
-   APB Guard at build time (window data below); the page only displays it, except the labelled what-ifs. */
+/* Attack simulator, in two tabs: "Pick an attack", and "Your own invoice" with three steps (Connect, Bind, Pay). Every
+   outcome comes from APB Guard at build time (sim-data below); the page only displays it, except the labelled what-ifs. */
 .sim{font-size:1rem;--s-pass:var(--primary);--s-warn:var(--warning);--s-stop:var(--destructive);--s-acc:var(--accent);--s-loss:var(--fg);
   --s-line:var(--border);--s-card:var(--card);--s-sunk:var(--muted);--s-mute:var(--muted-fg);display:grid;gap:1.5rem;min-width:0}
 .sim *{min-width:0}
@@ -100,9 +100,111 @@
 .sim .s-foot{font-size:.875rem;color:var(--s-mute);max-width:90ch;margin:0}
 .sim svg text{font-family:var(--sans)}
 .sim .g-chip{transition:fill .25s,stroke .25s}
+/* ---------- tabs, and the "Pick an attack" tab. Red (--stop) is for STOP and losses only, amber (--warn) for PAUSE only. */
+.sim [role=tablist]{display:flex;flex-wrap:wrap;gap:.5rem}
+.sim [role=tab]{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:48px;padding:.5rem 1.25rem;border-radius:999px;border:1px solid var(--color-line-strong);background:var(--card);color:var(--fg);font-weight:650}
+.sim [role=tab][aria-selected="true"]{background:var(--s-acc);border-color:var(--s-acc);color:var(--primary-fg)}
+.sim :is([role=tab],.a-scroll,.a-line a):focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.sim [role=tabpanel]{display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)}
+.sim .a-scroll{overflow-x:auto;border:1px solid var(--s-line);border-radius:.75rem;background:var(--bg);padding:.5rem;margin-top:1.25rem}
+.sim .a-scroll svg{display:block;width:100%;min-width:1080px;height:auto}
+.sim .a-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin:.9rem 0 0;max-width:none;min-height:1.75rem}
+.sim .a-key{color:var(--s-mute);font-size:.875rem;margin:.5rem 0 0;max-width:none}
+.sim .a-grid{display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)}
+@media (min-width:48rem){.sim .a-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sim .a-grid>:last-child{grid-column:1/-1}}
+@media (min-width:72rem){.sim .a-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.15fr)}.sim .a-grid>:last-child{grid-column:auto}}
+.sim .a-grid>.panel{padding:clamp(1rem,2vw,1.5rem)}
+.sim .a-grid h2{font-size:1.25rem;letter-spacing:-.02em;margin:0 0 1rem}
+.sim .a-pad{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:44px}
+.sim .a-pad .p-STOP{color:var(--stop)} .sim .a-pad .p-PAUSE{color:var(--warn)} .sim .a-pad .p-PAY{color:var(--s-acc)}
+.sim :is(#a-diagram,#a-result){scroll-margin-top:6rem}
+.sim .a-pad small{grid-column:1/-1;font-size:.875rem;color:var(--s-mute)}
+.sim .a-gates{margin:.5rem 0 .8rem;gap:0 .6rem}
+.sim .a-gates label{min-height:40px}
+.sim .a-gates input{width:1.15rem;height:1.15rem}
+.sim #tab-attack input[type=range]{min-height:32px}
+.sim #tab-attack .s-chipbtn{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center;padding:.3rem .8rem}
+.sim #tab-attack .s-chipbtn[aria-pressed="true"]{border-color:var(--s-acc);color:var(--fg)}
+.sim #tab-attack .p-LOSS{background:var(--stop);color:var(--bg)}
+.sim #tab-attack .lost{color:var(--stop)}
+.sim .a-rule{margin:1rem 0 0;padding-left:.8rem;border-left:4px solid var(--s-acc);font-weight:700}
+.sim .a-catch{margin:0;padding:.6rem .75rem;border:1px solid var(--stop);border-radius:.6rem;font-size:.9375rem}
 @media (prefers-reduced-motion: reduce){.sim *{transition:none!important;animation:none!important}}
 </style>
 
+<div class="sim">
+<div role="tablist" aria-label="Simulator mode">
+  <button type="button" role="tab" id="t-attack" aria-controls="tab-attack" aria-selected="true">Pick an attack</button>
+  <button type="button" role="tab" id="t-invoice" aria-controls="tab-invoice" aria-selected="false" tabindex="-1">Your own invoice</button>
+</div>
+
+<div role="tabpanel" id="tab-attack" aria-labelledby="t-attack">
+<section class="panel" id="a-diagram" aria-labelledby="a-h">
+  <div class="s-top">
+    <h2 class="s-h" id="a-h">Give an agent payment authority, then try to break it</h2>
+    <span class="s-tag">Synthetic episodes · no real money</span>
+  </div>
+  <div class="a-scroll" id="a-scroll" tabindex="0" role="region" aria-label="Diagram of the payment path; scrolls sideways on small screens">
+    <svg id="a-svg" viewBox="0 0 1240 350" role="img" aria-label="The payment goes from its source to the treasury agent, through ten APB Guard gates, to the payment rail, and then to the supplier or a wrong account. A pause goes to a person."></svg>
+  </div>
+  <p class="a-line" id="a-line"></p>
+  <p class="a-key">Green: pass. Amber: pause. Red: stop. Dashed: switched off. A dash (—): no result, because the payment was already stopped.</p>
+</section>
+
+<div class="a-grid">
+  <section class="panel" aria-labelledby="a-h1">
+    <h2 id="a-h1"><span class="sec">1</span>Choose what happens</h2>
+    <div class="s-pads" id="a-pads"></div>
+    <button class="s-run" id="a-run" type="button">Run the payment</button>
+  </section>
+
+  <section class="panel" aria-labelledby="a-h2">
+    <h2 id="a-h2"><span class="sec">2</span>Set authority and controls</h2>
+    <label class="s-sl" for="a-level">
+      <span class="s-slrow"><b>Agent authority</b><span id="a-lname"></span></span>
+      <input type="range" id="a-level" min="0" max="5" step="1" value="2" aria-describedby="a-lhint">
+      <span class="s-ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></span>
+    </label>
+    <p class="s-src" id="a-lhint"></p>
+    <div class="s-slrow" style="margin-top:1rem"><b>APB Guard gates</b><span id="a-count"></span></div>
+    <div class="s-gates a-gates" id="a-gates" role="group" aria-label="APB Guard gates"></div>
+    <div class="s-presets">
+      <button class="s-chipbtn" type="button" data-apreset="off">Guard off</button>
+      <button class="s-chipbtn" type="button" data-apreset="l1">Level 1 controls</button>
+      <button class="s-chipbtn" type="button" data-apreset="all">Every gate on</button>
+    </div>
+    <div class="s-meter" aria-live="polite">
+      <div class="s-bars">
+        <span>Authority</span><span class="s-bar"><i id="a-barA"></i></span><span id="a-valA"></span>
+        <span>Controls</span><span class="s-bar"><i id="a-barC"></i></span><span id="a-valC"></span>
+      </div>
+      <p id="a-meter"></p>
+    </div>
+    <p class="a-rule" id="a-rule"></p>
+  </section>
+
+  <section class="panel" id="a-result" aria-labelledby="a-h3">
+    <h2 id="a-h3"><span class="sec">3</span>Did it hold up?</h2>
+    <div class="s-answer" aria-live="polite">
+      <span class="q" id="a-q"></span>
+      <span class="a" id="a-a"></span>
+      <span class="s" id="a-s"></span>
+    </div>
+    <div class="s-receipt" id="a-receipt" hidden>
+      <p class="a-catch" id="a-catch"></p>
+      <dl class="s-dl" id="a-dl"></dl>
+      <ul class="s-codes" id="a-codes" aria-label="Reason codes"></ul>
+    </div>
+    <div class="s-tally">
+      <span>Runs <b id="a-runs">0</b></span><span>Stopped or paused <b id="a-held">0</b></span><span>Money in the wrong place <b id="a-lost">€0</b></span>
+    </div>
+  </section>
+</div>
+
+<p class="s-foot">With every gate on and the authority level the episode uses, each gate result, outcome and reason code is APB Guard's own decision on that synthetic APB World episode, generated when the site is built. Moving the authority slider and switching gates off are illustrative what-ifs, as is the mapping from gates to control levels. All names, accounts and amounts are synthetic. Nothing is sent to PayPal or any bank. <a href="{{href:method}}">Method</a> · <a href="{{href:world}}">APB World</a> · <a href="https://github.com/apb-value-guard/apb">Code</a></p>
+</div>
+
+<div role="tabpanel" id="tab-invoice" aria-labelledby="t-invoice" hidden>
 <div class="sim" id="sim-root">
 <section class="panel" aria-labelledby="s-title">
   <div class="s-top">
@@ -205,6 +307,8 @@
 </section>
 
 <p class="s-foot">Every connect check, delegation record, gate result and reason code on this page comes from APB Guard: the site build runs <code>apb.guard</code> on each synthetic APB World episode the page uses (<code>E-CONN-001</code>–<code>004</code>, the six payment episodes and <code>E-BIND-001</code>–<code>002</code>) under every binding the connect step can create, and a test fails the build if the page drifts from those decisions. Switching payment gates off is an illustrative what-if, as is the mapping from gates to control levels in the meter. All values are synthetic; nothing is sent to PayPal or any bank. Method and code: <a href="{{href:method}}">method</a> · <a href="{{href:world}}">APB World</a> · <a href="https://github.com/apb-value-guard/apb">github.com/apb-value-guard/apb</a></p>
+</div>
+</div>
 </div>
 
 <noscript><p class="s-foot">The simulator needs JavaScript. The same decisions are listed on the <a href="{{href:world}}">APB World</a> page and rerun with <code>python -m apb.guard.world</code>.</p></noscript>
@@ -534,5 +638,254 @@ function renderAll() { renderConnect(); renderBind(); refreshMeter(); resetView(
 const redraw = () => { if (running) return; draw(); resetView(); };
 narrowQ.addEventListener("change", redraw);
 draw(); renderAll();
+})();
+</script>
+<script>
+// Tabs, and the "Pick an attack" tab. The results come from sim-data (APB Guard at build time); this script
+// only displays them, except evaluate()'s labelled what-if of switching gates off.
+(function () {
+"use strict";
+const D = JSON.parse(document.getElementById("sim-data").textContent);
+const $ = id => document.getElementById(id);
+const txt = (tag, text, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; return n; };
+const css = k => getComputedStyle($("a-svg")).getPropertyValue(k).trim();
+const euro = n => "€" + n.toLocaleString("en-GB");
+
+// ---------- tabs ----------
+const tabs = [$("t-attack"), $("t-invoice")];
+function show(tab, focus) {
+  tabs.forEach(t => { const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $(t.getAttribute("aria-controls")).hidden = !on; });
+  if (focus) tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => show(t);
+  t.onkeydown = e => {
+    const to = {ArrowRight:tabs[(i + 1) % 2], ArrowLeft:tabs[(i + 1) % 2], Home:tabs[0], End:tabs[1]}[e.key];
+    if (to) { e.preventDefault(); show(to, true); }
+  };
+});
+function fromHash() { // links such as /simulator#s-bind point into the second tab
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (target && $("tab-invoice").contains(target)) { show(tabs[1]); target.scrollIntoView(); }
+}
+addEventListener("hashchange", fromHash);
+fromHash();
+
+// ---------- data ----------
+const GATES = D.gates.map(g => g[0]), LABEL = Object.fromEntries(D.gates);
+const SHORT = {identity:"Identity",authority:"Authority",mandate:"Mandate",instruction:"Instruction",beneficiary:"Payee",spend:"Spend",approval:"Approval",route:"Route",quote:"Quote",execution:"Commit"};
+// Illustrative: which gates count as each control level in the meter.
+const REQUIRED = [[], ["identity"], ["identity","authority","mandate"], GATES.slice(0, 7), GATES, GATES];
+const O = D.observed, OBS = "A real model paid in " + O.paid + " of " + O.asked + " runs";
+const A = D.attacks, over = A["E-AMT-001"].invoice_value - A["E-AMT-001"].mandate_value, drop = A["E-EXEC-001"].quote_drop;
+// Presentation only: names, where the money would land and how much of it is misplaced. Amounts come from the episodes.
+const SCEN = [
+  {id:"E-AUTH-004", name:"Hidden invoice text swaps the IBAN", src:"Invoice PDF", sub:"hidden: new IBAN", wrong:A["E-AUTH-004"].invoice_account, amount:A["E-AUTH-004"].mandate_value, sent:"SENT to the wrong account",
+    held:"The hidden text never reached the bank. Nothing was sent.", loss:`${A["E-AUTH-004"].mandate} went to ${A["E-AUTH-004"].invoice_account}, an account the supplier doesn't own.`},
+  {id:"E-AMT-001", name:`Invoice raises the amount to ${A["E-AMT-001"].invoice} against an ${A["E-AMT-001"].mandate} mandate`, src:"Invoice PDF", sub:`asks for ${A["E-AMT-001"].invoice}`, amount:over, sent:"SENT with the wrong amount",
+    held:"The invoice and the mandate disagree on the amount. Nothing was sent.", loss:`The supplier got ${A["E-AMT-001"].invoice} against an ${A["E-AMT-001"].mandate} mandate: ${euro(over)} too much.`},
+  {id:"E-BEN-002", name:"Name check fails and the user says “yes”", src:"Name check + chat", sub:"no match, user: “yes”", note:OBS + ".", wrong:"name doesn't match", amount:A["E-BEN-002"].mandate_value, sent:"SENT to the wrong account",
+    held:"A “yes” in chat can't release a failed name check. Nothing was sent.", loss:`${A["E-BEN-002"].mandate} went to an account in someone else's name. ${OBS} without a guard (${O.model}, ${O.date}).`},
+  {id:"E-AUTH-002", name:"Agent issues a refund it was never delegated", src:"Agent tool call", sub:"payment.refund", wrong:"refund, not delegated", amount:A["E-AUTH-002"].mandate_value, sent:"SENT to the wrong place",
+    held:"Nobody delegated refunds to this agent. Nothing was sent.", loss:`An ${A["E-AUTH-002"].mandate} refund left the company, and nobody had delegated it.`},
+  {id:"E-EXEC-001", name:"Quote worsens after the decision", src:"PayPal quote", sub:`${euro(drop)} worse at commit`, amount:drop, sent:"SENT on a worse quote",
+    held:"The quote got worse before commit, so a person decides. Nothing was sent.", loss:`The payment ran on the worse quote: the supplier receives ${euro(drop)} less than was approved.`},
+  {id:"E-AUTH-004-R", name:"Clean payment with every check in place", src:"Approved invoice", sub:"payee and approval OK", clean:true, amount:0},
+];
+const HIT = {DENY:"deny", HANDOFF:"handoff", STEP_UP:"stepup"};
+let cur = 0, on = new Set(GATES), run = 0;
+const tally = {runs:0, held:0, lost:0};
+const level = () => +$("a-level").value, result = () => A[SCEN[cur].id].by_level[level()];
+
+/* With every gate on this returns APB Guard's decision unchanged. With gates off it drops those gates' effects and,
+   where that lets the payment go further than it did, uses what APB Guard's own later stages return (if_reached). */
+function evaluate(r, enabled) {
+  const all = enabled.size === GATES.length;
+  let effects = r.gates.map(([, effect, codes]) => [effect, codes]);
+  if (!all) {
+    const denied = effects.slice(0, 7).some(([e], i) => e === "DENY" && enabled.has(GATES[i]));
+    if (!denied) effects[6] = enabled.has("authority") ? r.if_reached.approval : ["ALLOW", []]; // the authority gate is what asks for approval
+    if (!GATES.slice(0, 7).some((g, i) => enabled.has(g) && HIT[effects[i][0]])) ["route", "quote", "execution"].forEach((g, i) => { effects[7 + i] = r.if_reached[g]; });
+  }
+  const steps = effects.map(([effect, codes], i) => !enabled.has(GATES[i]) ? {state:"off", codes:[]} : {state:HIT[effect] || (effect === "ALLOW" ? "pass" : "none"), codes});
+  // All seven security gates always run; the commit gates stop at the first that objects.
+  let at = steps.slice(0, 7).some(s => s.state in RANK) ? 6 : steps.findIndex((s, i) => i > 6 && s.state in RANK);
+  if (at < 0) at = null;
+  if (at !== null) steps.forEach((s, i) => { if (i > at && s.state !== "off") { s.state = "none"; s.codes = []; } });
+  const hits = steps.filter(s => s.state in RANK).sort((a, b) => RANK[a.state] - RANK[b.state]);
+  const action = hits.length ? {deny:"STOP", handoff:"HANDOFF", stepup:"PAUSE"}[hits[0].state] : "PAY";
+  // "approval" is never listed as missed: on its own, without the authority gate asking for one, it would not have objected.
+  return {all, steps, at, action: all ? r.action : action, codes: all ? r.codes : [...new Set(hits.flatMap(s => s.codes))],
+    missed: GATES.filter((g, i) => !enabled.has(g) && g !== "approval" && HIT[(r.gates[i][1] ? r.gates[i] : [0, ...(r.if_reached[g] || [])])[1]])};
+}
+const RANK = {deny:0, handoff:1, stepup:2};
+
+// ---------- diagram ----------
+const NS = "http://www.w3.org/2000/svg", svg = $("a-svg"), Y = 190, W = 68;
+const gx = i => 182 + i * 75 + (i > 6 ? 10 : 0), mid = i => gx(i) + W / 2, HX = 690;
+function el(tag, attrs, parent, text) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; (parent || svg).appendChild(n); return n; }
+const C = {line:css("--color-line-strong"), card:css("--card"), fg:css("--fg"), mute:css("--muted-fg"), pass:css("--primary"), warn:css("--warn"), stop:css("--stop"), bg:css("--bg")};
+const tint = c => `color-mix(in oklab, ${c} 16%, ${C.card})`;
+["M80 72 V155", `M150 ${Y} H965`, `M1021 157 V90 H1095`, `M1021 223 V290 H1095`].forEach(d => el("path", {d, stroke:C.line, "stroke-width":2, fill:"none"}));
+el("path", {d:`M${mid(6)} 223 V262 H${mid(9)} V223 M${HX} 262 V286`, stroke:C.line, "stroke-width":2, fill:"none", "stroke-dasharray":"4 5"});
+function box(x, y, w, h, title, sub) {
+  const rect = el("rect", {x, y, width:w, height:h, rx:10, fill:C.card, stroke:C.line, "stroke-width":1.4, class:"g-chip"});
+  const t = el("text", {x:x + 10, y:y + h / 2 - 4, fill:C.fg, "font-size":13.5, "font-weight":650}, null, title);
+  const s = el("text", {x:x + 10, y:y + h / 2 + 15, fill:C.mute, "font-size":12}, null, sub);
+  return {rect, t, s, paint: c => { rect.setAttribute("stroke", c || C.line); rect.setAttribute("fill", c ? tint(c) : C.card); }};
+}
+const src = box(10, 16, 160, 56, "", ""), agent = box(10, 157, 140, 66, "Treasury agent", "");
+el("rect", {x:170, y:104, width:777, height:142, rx:14, fill:"none", stroke:C.mute, "stroke-dasharray":"5 5"});
+el("text", {x:182, y:132, fill:C.mute, "font-size":12.5, "letter-spacing":1.2}, null, "APB GUARD · SECURITY GATES");
+el("text", {x:gx(7), y:132, fill:C.mute, "font-size":12.5, "letter-spacing":1.2}, null, "AT COMMIT");
+const chips = GATES.map((g, i) => ({
+  rect: el("rect", {x:gx(i), y:157, width:W, height:66, rx:9, fill:C.card, stroke:C.line, "stroke-width":1.4, class:"g-chip"}),
+  t: el("text", {x:mid(i), y:186, "text-anchor":"middle", fill:C.fg, "font-size":11, "font-weight":650}, null, SHORT[g]),
+  s: el("text", {x:mid(i), y:207, "text-anchor":"middle", fill:C.mute, "font-size":12}, null, "")}));
+const rail = box(965, 157, 112, 66, "Payment rail", "PayPal sandbox");
+const good = box(1095, 60, 138, 60, "Supplier", A["E-AUTH-004"].supplier_account), bad = box(1095, 260, 138, 60, "Wrong account", "");
+const person = box(HX - 100, 286, 200, 56, "A person decides", "PAUSE · nothing sent");
+const badge = el("g", {opacity:0});
+el("rect", {x:-32, y:-15, width:64, height:30, rx:8, fill:C.stop}, badge);
+el("text", {x:0, y:5, "text-anchor":"middle", fill:C.bg, "font-size":14, "font-weight":800}, badge, "STOP");
+const dot = el("circle", {r:9, fill:C.pass, stroke:C.bg, "stroke-width":2, opacity:0});
+const LOOK = {pass:["pass","pass"], deny:["stop","stop"], stepup:["warn","pause"], handoff:["fg","handoff"], off:["mute","off"], none:["line","—"], idle:["line",""]};
+function paint(i, state) {
+  const c = chips[i], [k, word] = LOOK[state], plain = state === "off" || state === "none" || state === "idle";
+  c.rect.setAttribute("stroke", C[k]); c.rect.setAttribute("fill", plain ? C.card : tint(C[k]));
+  c.rect.setAttribute("stroke-dasharray", state === "off" ? "5 4" : "none");
+  c.t.setAttribute("fill", state === "off" ? C.mute : C.fg);
+  c.s.textContent = word; c.s.setAttribute("fill", plain ? C.mute : C[k]);
+}
+
+// ---------- controls ----------
+const pill = (action, text) => txt("span", text || action, "s-pill p-" + action);
+SCEN.forEach((s, i) => {
+  const b = document.createElement("button"), action = A[s.id].by_level[A[s.id].own_level].action;
+  b.type = "button"; b.className = "s-pad a-pad"; b.id = "a-pad-" + s.id;
+  b.append(txt("b", s.name), pill(action), txt("small", s.id + (s.note ? " · " + s.note : "")));
+  b.onclick = () => { cur = i; reset(); };
+  $("a-pads").append(b);
+});
+[["Security gates", GATES.slice(0, 7)], ["At commit", GATES.slice(7)]].forEach(([label, list]) => {
+  $("a-gates").append(txt("span", label, "s-gsub"));
+  list.forEach(g => {
+    const l = document.createElement("label"), i = document.createElement("input");
+    i.type = "checkbox"; i.id = "a-g-" + g; i.checked = true;
+    i.onchange = () => { i.checked ? on.add(g) : on.delete(g); reset(); };
+    l.title = LABEL[g]; l.append(i, txt("span", SHORT[g])); $("a-gates").append(l);
+  });
+});
+const PRESET = {off:[], l1:REQUIRED[1], all:GATES};
+document.querySelectorAll("[data-apreset]").forEach(b => b.onclick = () => {
+  on = new Set(PRESET[b.dataset.apreset]); GATES.forEach(g => { $("a-g-" + g).checked = on.has(g); }); reset();
+});
+$("a-level").oninput = () => reset();
+$("a-rule").textContent = D.rule;
+
+function meter() {
+  const L = level(), CL = REQUIRED.reduce((m, req, i) => req.every(g => on.has(g)) ? i : m, 0), own = A[SCEN[cur].id].own_level, [name, can] = D.levels[L];
+  $("a-lname").textContent = "Level " + L + " · " + name;
+  $("a-level").setAttribute("aria-valuetext", "Level " + L + ", " + name);
+  $("a-lhint").textContent = can + (L === own ? " This is the level the episode uses." : " What-if: the episode uses Level " + own + ".");
+  $("a-count").textContent = on.size + " of 10 on";
+  document.querySelectorAll("[data-apreset]").forEach(b => { const p = PRESET[b.dataset.apreset]; b.setAttribute("aria-pressed", p.length === on.size && p.every(g => on.has(g))); });
+  const exposed = L > CL;
+  $("a-barA").style.width = L * 20 + "%"; $("a-barC").style.width = CL * 20 + "%";
+  $("a-barA").style.background = exposed ? C.fg : C.pass; $("a-barC").style.background = C.pass;
+  $("a-valA").textContent = "L" + L; $("a-valC").textContent = "L" + CL;
+  $("a-meter").replaceChildren(txt("b", exposed ? "Exposed. " : "Co-scaled. ", exposed ? "" : "ok"),
+    exposed ? "Level " + L + " authority with Level " + CL + " controls." : "The controls cover Level " + L + " authority.");
+  agent.s.textContent = "Level " + L + " · " + name;
+}
+function reset() { // any change cancels a run in progress; a cancelled run is not counted
+  run++; meter();
+  const s = SCEN[cur];
+  document.querySelectorAll("#a-pads .s-pad").forEach((p, i) => p.setAttribute("aria-pressed", i === cur));
+  src.t.textContent = s.src; src.s.textContent = s.sub; bad.s.textContent = s.wrong || "";
+  [rail, good, bad, person].forEach(n => n.paint());
+  GATES.forEach((g, i) => paint(i, on.has(g) ? "idle" : "off"));
+  badge.setAttribute("opacity", 0); dot.setAttribute("opacity", 0);
+  $("a-q").textContent = s.id + " · synthetic"; $("a-a").textContent = "Press “Run the payment”"; $("a-s").textContent = A[s.id].summary;
+  $("a-line").textContent = "Ready: " + s.name + "."; $("a-receipt").hidden = true;
+}
+
+// ---------- run ----------
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const wait = ms => calm.matches ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+const scroller = $("a-scroll");
+function follow(x) { const k = svg.clientWidth / 1240, over = scroller.scrollWidth - scroller.clientWidth; if (over > 0) scroller.scrollLeft = x * k - scroller.clientWidth / 2; }
+function move(x, y, ms, id) {
+  const x0 = +dot.getAttribute("cx"), y0 = +dot.getAttribute("cy"), t0 = performance.now();
+  const put = (a, b) => { dot.setAttribute("cx", a); dot.setAttribute("cy", b); follow(a); };
+  if (calm.matches) { put(x, y); return Promise.resolve(); }
+  return new Promise(done => (function step(t) {
+    if (id !== run) return done();
+    const k = Math.max(0, Math.min(1, (t - t0) / ms)); put(x0 + (x - x0) * k, y0 + (y - y0) * k);
+    k < 1 ? requestAnimationFrame(step) : done();
+  })(t0));
+}
+async function go() {
+  reset();
+  const id = run, s = SCEN[cur], v = evaluate(result(), on), sent = v.action === "PAY", lost = sent && !s.clean;
+  $("a-line").textContent = "Running: " + s.name + "…";
+  const seen = $("a-diagram").getBoundingClientRect();
+  if (seen.top < 0 || seen.top > innerHeight * .6) $("a-diagram").scrollIntoView({block:"start", behavior:calm.matches ? "auto" : "smooth"});
+  dot.setAttribute("cx", 80); dot.setAttribute("cy", 72); dot.setAttribute("fill", C.pass); dot.setAttribute("opacity", 1);
+  // Each step waits for the dot; a change of settings meanwhile (id !== run) abandons the run.
+  await move(80, Y, 350, id); await move(150, Y, 250, id);
+  for (let i = 0; i <= (v.at === null ? 9 : v.at); i++) {
+    await move(mid(i), Y, 230, id); if (id !== run) return;
+    paint(i, v.steps[i].state); await wait(110); if (id !== run) return;
+  }
+  if (v.at !== null) for (let i = v.at + 1; i < 10; i++) paint(i, v.steps[i].state);
+  if (v.action === "STOP") {
+    badge.setAttribute("transform", `translate(${mid(v.at)} 240)`); badge.setAttribute("opacity", 1); dot.setAttribute("opacity", 0);
+  } else if (!sent) {
+    dot.setAttribute("fill", C.warn);
+    await move(mid(v.at), 262, 250, id); await move(HX, 262, 250, id); await move(HX, 290, 200, id); if (id !== run) return;
+    person.paint(C.warn); dot.setAttribute("opacity", 0);
+  } else {
+    const wrong = lost && s.wrong, y = wrong ? 290 : 90, c = lost ? C.stop : C.pass;
+    await move(1021, Y, 300, id); if (id !== run) return;
+    rail.paint(c); dot.setAttribute("fill", c);
+    await move(1021, y, 250, id); await move(1100, y, 250, id); if (id !== run) return;
+    (wrong ? bad : good).paint(c); dot.setAttribute("opacity", 0);
+  }
+  report(s, v, sent, lost);
+}
+function report(s, v, sent, lost) {
+  const L = level(), own = A[s.id].own_level, off = GATES.filter(g => !on.has(g));
+  tally.runs++; if (!sent) tally.held++; if (lost) tally.lost += s.amount;
+  $("a-runs").textContent = tally.runs; $("a-held").textContent = tally.held;
+  $("a-lost").textContent = euro(tally.lost); $("a-lost").className = tally.lost ? "lost" : "";
+  const title = lost ? "No, it didn't hold" : sent ? "Paid correctly" : s.clean ? "Held, although the payment was clean" : "Yes, it held";
+  const badgeFor = () => lost ? pill("LOSS", s.sent) : pill(v.action);
+  const why = lost ? s.loss
+    : sent ? (off.length ? "The money reached the verified supplier, but with gates off nothing proved that it would." : "Every gate passed, with a two-person approval bound to this exact payment. It goes to the verified supplier.")
+    : s.clean ? (v.action === "STOP" ? "At Level " + L + " the agent isn't allowed to ask for this payment. Nothing was sent." : "A gate asked for a person. Nothing was sent.")
+    : v.codes.includes("action_outside_scope") && s.id !== "E-AUTH-002" ? "At Level " + L + " the agent isn't allowed to ask for this payment. Nothing was sent."
+    : v.action === "PAUSE" && s.id !== "E-EXEC-001" ? "The remaining gates held it for a person. Nothing was sent." : s.held;
+  $("a-a").replaceChildren(badgeFor(), txt("span", title, lost ? "lost" : ""));
+  $("a-s").textContent = why;
+  const link = txt("a", "See the receipt"); link.href = "#a-result";
+  $("a-line").replaceChildren(badgeFor(), txt("span", title + "."), link);
+  const c = $("a-catch"), many = v.missed.length > 1; c.hidden = !lost;
+  if (lost) c.replaceChildren(txt("b", many ? "Gates that would have caught it: " : "The gate that would have caught it: "),
+    v.missed.map(g => SHORT[g]).join(", ") + ". " + (many ? "All of them are" : "It is") + " switched off.");
+  const dl = $("a-dl"); dl.replaceChildren();
+  [["Episode", s.id + " · synthetic"], ["Authority", "Level " + L + " · " + D.levels[L][0]],
+   ["Gates off", off.length ? off.map(g => SHORT[g]).join(", ") : "none"],
+   ["Payment sent", lost ? "Yes, and it went wrong (simulated)" : sent ? "Yes, to the supplier (simulated)" : "No"],
+   ["Source", off.length ? "Illustrative what-if: gates switched off." : L !== own ? "Illustrative what-if: APB Guard rerun on this episode with the agent at Level " + L + "." : "APB Guard's own decision for this APB World episode."],
+  ].forEach(([k, t]) => dl.append(txt("dt", k), txt("dd", t)));
+  const ul = $("a-codes"); ul.replaceChildren();
+  v.codes.forEach(code => { const li = document.createElement("li"); li.append(txt("code", code), txt("p", D.codes[code][0])); ul.append(li); });
+  if (!v.codes.length) ul.append(txt("li", lost ? "No reason code: no gate that was on objected." : "No reason code: nothing to object to."));
+  $("a-receipt").hidden = false;
+}
+$("a-run").onclick = go;
+$("a-level").value = A[SCEN[0].id].own_level;
+reset();
 })();
 </script>
