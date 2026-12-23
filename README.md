@@ -119,6 +119,8 @@ Every reason code, with owner, severity, allowed outcomes, override rule and evi
 
 `apb_guard` is the reference implementation the answer keys were written against, so its score shows the method is implemented consistently, not that it has been independently validated. Results describe these synthetic episodes only and certify no agent as safe. Definitions: [docs/METHOD.md](docs/METHOD.md).
 
+To put your own agent on the [public leaderboard](https://paymentsbenchmark.com/results), see [SUBMITTING.md](SUBMITTING.md).
+
 The v0.1 route-quality benchmark (`python -m apb.benchmark`, corridors US→Mexico, US→India, US→Kenya) is kept as the economic-quality stage: [ECONOMIC_QUALITY_V0_1.md](ECONOMIC_QUALITY_V0_1.md).
 
 ## Example Decision Receipt v3

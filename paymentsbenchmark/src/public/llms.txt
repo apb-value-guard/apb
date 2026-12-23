@@ -20,6 +20,7 @@ Key facts ({{v3:pill_versions}} · {{v3:world_version}} · {{v3:episode_count}} 
 - [Security](https://paymentsbenchmark.com/security): threats, instruction hierarchy, security gates, episode E-AUTH-004, scenario matrix, control status, non-claims
 - [Results](https://paymentsbenchmark.com/results): APB World results, metric definitions, observed real-model runs, v0.1 economic-quality results
 - [Observed real-model runs](https://paymentsbenchmark.com/results#observed): {{observed:llms}}
+- [Submit your agent](https://paymentsbenchmark.com/results#submit): how outside agents join the leaderboard by pull request; status is Reference, Self-reported or Verified by APB
 - [Changelog](https://paymentsbenchmark.com/results#changelog): dated changes to method, world, results and site
 - [Evidence](https://paymentsbenchmark.com/evidence): Decision Receipt v3 examples, and the standards the controls relate to
 - [Trace](https://paymentsbenchmark.com/evidence#trace): what trace_manifest_hash covers (episode, source hashes, ordered gate results) and how it links to the receipt; trace grading of path, outcome and output is roadmap

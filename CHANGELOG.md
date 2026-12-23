@@ -13,6 +13,7 @@ The product is repositioned from route-quality-first to **defensive co-scaling f
 - paymentsbenchmark.com source in `paymentsbenchmark/`, rebuilt around APB World, the authority model, security, evidence and enterprise pages.
 - ARCHITECTURE, SECURITY, THREAT_MODEL, CONTRIBUTING, CODE_OF_CONDUCT, CI workflow and GitHub templates.
 - Security headers (CSP without inline script, frame-ancestors, nosniff, referrer and permissions policies, HSTS on the public demo); rate limiting extended to `/api/v3` POSTs.
+- Public leaderboard: outside agents run `world-0.2.0` with `python -m apb.guard.submission` and submit the result file by pull request ([SUBMITTING.md](SUBMITTING.md)). No score, episode or answer key changed.
 
 ### Changed
 - v1 `DecisionReceipt.decision` value `HAND_OFF` is now `HANDOFF`, matching the v3.1 terminology. Receipts also carry `policy_version`.

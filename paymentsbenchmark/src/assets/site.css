@@ -136,6 +136,9 @@ a.gl:hover{color:var(--accent);text-decoration-style:solid}
 .tbl td.num{white-space:nowrap}
 .tbl.wrap td{min-width:12rem}
 .tbl code{overflow-wrap:normal}
+.tbl.board thead th{vertical-align:bottom;min-width:7rem}
+.tbl.board th:first-child{position:sticky;left:0;z-index:1;background:var(--color-card)}
+.tbl.board .chip{white-space:nowrap}
 .tbl tr.rg th{padding-top:1.5rem;color:var(--muted-fg)}
 .tbl tfoot th,.tbl tfoot td{font-weight:700}
 .tid{display:block;color:var(--muted-fg);font-size:.9375rem;font-weight:400}

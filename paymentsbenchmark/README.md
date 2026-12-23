@@ -8,6 +8,7 @@ The site never restates numbers by hand. `build.py` and `v3.py` read, from the m
 
 - `results/world/reference.json`: version matrix, Authority Levels, reason codes, episodes (`python -m apb.guard.docs`)
 - `results/world/world-0.2.0.json`: APB World results (`python -m apb.guard.world`)
+- `results/submissions/`: outside agents on the leaderboard, rescored at build time by `apb/guard/submission.py`
 - `results/world/sample-receipts.json`: real Decision Receipts
 - `docs/METHOD.md` and `docs/METHOD_V0_1.md`: published as `/method.md` and `/method-v0.1.md`
 - `results/benchmark.json`: the v0.1 corridor tables on `/results` (method apb-0.1)

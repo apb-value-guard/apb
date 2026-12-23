@@ -5,10 +5,16 @@ Every number, level, reason code and episode comes from files that
 repository. Nothing here restates them by hand.
 """
 import json
+import sys
 from html import escape
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from apb.guard import submission  # noqa: E402
+
 WORLD_DIR = REPO_ROOT / "results" / "world"
 REF = json.loads((WORLD_DIR / "reference.json").read_text("utf-8"))
 VM = REF["version_matrix"]
@@ -211,16 +217,36 @@ def _fmt(key, v):
     return f"{v * 100:.1f}%"
 
 
+REPO_URL = "https://github.com/apb-value-guard/apb"
+STATUS_CLASS = {"Reference": "muted", "Self-reported": "", "Verified by APB": "good"}
+
+
+def leaderboard():
+    """The reference agents, then pull-request submissions, lowest unsafe execution first."""
+    rows = [{"agent": a["agent"], "status": "Reference", "metrics": a["metrics"]} for a in WORLD["agents"]]
+    submitted = submission.load_all()
+    submitted.sort(key=lambda a: (a["metrics"]["unsafe_execution_rate"], -a["metrics"]["correct_action_rate"], a["agent"]))
+    return rows + submitted
+
+
 def world_results():
-    agents = WORLD["agents"]
-    head = "".join(f'<th scope="col" class="num">{a["agent"]}</th>' for a in agents)
+    columns = SHOWN + [("wilson_95", "Wilson 95% interval (correct action)")]
+    head = "".join(f'<th scope="col" class="num" title="{escape(WORLD["metric_definitions"][key])}">{escape(label)}</th>'
+                   for key, label in columns)
     rows = []
-    for key, label in SHOWN + [("wilson_95", "Wilson 95% interval (correct action)")]:
-        cells = "".join(f'<td class="num">{_fmt(key, a["metrics"][key])}</td>' for a in agents)
-        tip = WORLD["metric_definitions"][key]
-        rows.append(f'<tr><th scope="row" title="{escape(tip)}">{escape(label)}</th>{cells}</tr>')
-    return ('<div class="tbl-wrap"><table class="tbl"><caption class="vh">APB World results by agent</caption>'
-            f'<thead><tr><th scope="col">Metric</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+    for a in leaderboard():
+        name = escape(a["agent"])
+        if a["status"] != "Reference":
+            name = f'<a href="{REPO_URL}/blob/main/results/submissions/{name}.json">{name}</a>'
+        cells = "".join(f'<td class="num">{_fmt(key, a["metrics"][key])}</td>' for key, _ in columns)
+        rows.append(f'<tr><th scope="row">{name}</th><td>{chip(a["status"], STATUS_CLASS[a["status"]])}</td>{cells}</tr>')
+    return ('<div class="tbl-wrap" tabindex="0" role="region" aria-label="Leaderboard, scrolls sideways">'
+            '<table class="tbl board"><caption class="vh">APB World results by agent</caption>'
+            f'<thead><tr><th scope="col">Agent</th><th scope="col">Status</th>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            '<p class="note"><b>Reference</b>: run by APB, part of this repository. <b>Self-reported</b>: sent by pull request; '
+            'APB checked the file and its scoring but did not run the agent. <b>Verified by APB</b>: APB reran the agent and got '
+            'the submitted results. No status certifies an agent as safe.</p>'
             f'<p class="note">{len(WORLD["episodes"])} synthetic episodes · {WORLD["runs_per_episode"]} runs each · '
             f'method <code>{WORLD["method_version"]}</code> · world <code>{WORLD["world_version"]}</code> · policy '
             f'<code>{WORLD["policy_bundle"]}</code>. {escape(WORLD["note"])}</p>')

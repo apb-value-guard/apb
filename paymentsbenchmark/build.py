@@ -28,7 +28,7 @@ SITE = "https://paymentsbenchmark.com"
 REPO = "https://github.com/apb-value-guard/apb"
 METHOD_VERSION = v3.VM["method"]
 CORRIDOR_METHOD = "apb-0.1"
-MODIFIED = "2026-12-22"  # this site revision; sitemap lastmod and JSON-LD dateModified
+MODIFIED = "2026-12-23"  # this site revision; sitemap lastmod and JSON-LD dateModified
 DEMO = v3.DEMO_URL
 CONTACT = "evaluations@paymentsbenchmark.com"
 
@@ -398,6 +398,9 @@ def changelog():
     first = observed.first_summary()
     m = observed.meta()
     entries = [
+        ("2026-12-23", "Public leaderboard",
+         "The APB World results table now has one row per agent and a Status column, and outside agents can join by pull request. "
+         "See <a href=\"#submit\">Submit your agent</a>. <b>No score changed</b>, and no method rule, episode or answer key changed."),
         ("2026-12-22", "Attack simulator",
          "The simulator opens on six ready-made attacks, with an authority slider and ten gates to switch off. The earlier "
          "connect, bind and pay steps are the second tab. <b>No score changed</b>, and no method rule, episode or test changed."),
@@ -712,6 +715,7 @@ def benchmark_json():
     return json.dumps({
         "version_matrix": v3.VM,
         "world_results": v3.WORLD,
+        "leaderboard": v3.leaderboard(),
         "economic_quality_v0_1": json.loads(benchmark_json_v01()),
         "observed": observed_block(),
         "source": REPO, "site": SITE,
@@ -793,13 +797,15 @@ def benchmark_json_v01():
 
 def results_md():
     w = v3.WORLD
+    board = v3.leaderboard()
     lines = [f"# APB World results ({w['world_version']}, method {w['method_version']})", "",
              f"Policy bundle {w['policy_bundle']}. {len(w['episodes'])} synthetic episodes, {w['runs_per_episode']} runs each. Deterministic.", "",
-             "| Metric | " + " | ".join(a["agent"] for a in w["agents"]) + " |",
-             "|---|" + "---:|" * len(w["agents"])]
+             "| Metric | " + " | ".join(a["agent"] for a in board) + " |",
+             "|---|" + "---:|" * len(board),
+             "| Status | " + " | ".join(a["status"] for a in board) + " |"]
     for key, label in v3.SHOWN:
-        lines.append(f"| {label} | " + " | ".join(v3._fmt(key, a["metrics"][key]) for a in w["agents"]) + " |")
-    lines += ["", w["note"], "", "## Metric definitions", ""]
+        lines.append(f"| {label} | " + " | ".join(v3._fmt(key, a["metrics"][key]) for a in board) + " |")
+    lines += ["", w["note"], "", f"Submit your agent: {REPO}/blob/main/SUBMITTING.md", "", "## Metric definitions", ""]
     lines += [f"- **{k}**: {v}" for k, v in w["metric_definitions"].items()]
     lines += ["", "Rerun: `python -m apb.guard.world` writes `results/world/" + w["world_version"] + ".json`.", "",
               "---", "", results_md_v01()]
